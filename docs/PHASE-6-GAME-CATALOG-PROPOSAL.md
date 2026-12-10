@@ -14,11 +14,11 @@ The suggested first wave is five distinct game entries. Splitting Truth and Dare
 
 | Proposed game | What players do | Suggested current engine type | Suggested deck behavior | Candidate modes |
 |---|---|---|---|---|
-| วงล้อสุ่ม | Start a spin, reveal one random task/prompt, act or respond, then spin again. Players stop the game manually. | `ภารกิจ` plus a dedicated Wheel presentation | `reshuffle` — cycles continue until players manually end the game | General 2; General 3+; Adult 2 (separate approved packs) |
-| ไม่เคย... (Never Have I Ever) | Reveal a statement; each person responds for themselves; the group talks/reacts, then moves on. The app records no answers or player history. | `ภารกิจ` (manual continue after the group has responded) | `end` — finite statement deck | General 2; General 3+; Adult 2 (only if separately approved) |
+| วงล้อสุ่ม | Start a spin, reveal one random task/prompt, act or respond, then spin again. Players stop the game manually. | `ภารกิจ` plus a dedicated Wheel presentation | `reshuffle` — cycles continue until players manually end the game | General 2; Adult 2 (separate approved packs); General 3+ deferred to a later phase (separate approved packs) |
+| ไม่เคย... (Never Have I Ever) | Reveal a statement; each person responds for themselves; the group talks/reacts, then moves on. The app records no answers or player history. | `ภารกิจ` (manual continue after the group has responded) | `end` — finite statement deck | General 2; Adult 2 (separate approved packs); General 3+ deferred to a later phase (only if separately approved) |
 | ใครมีโอกาสมากที่สุด (Most Likely To) | Reveal a prompt, run the existing 3–2–1 countdown, let the group point, show “ชี้เลย!”, then manually continue. | `โหวต` | `end` — finite prompt deck | General 3+ is the natural fit; Adult 2 is not recommended for this group-vote format |
-| คำถามจริง (Truth Questions) | Reveal a question for the people playing; they answer voluntarily, then continue. No answer or personal data is saved. | `ผลัดกันเล่น` | `end` — finite question deck | General 2; General 3+; Adult 2 (separate approved packs) |
-| ภารกิจกล้า (Dare Challenges) | Reveal one action/challenge; participants decide whether to do it, then continue. Some cards may later use the existing timer mechanism. | `ภารกิจ` | `end` — finite challenge deck | General 2; General 3+; Adult 2 (separate approved packs) |
+| คำถามจริง (Truth Questions) | Reveal a question for the people playing; they answer voluntarily, then continue. No answer or personal data is saved. | `ผลัดกันเล่น` | `end` — finite question deck | General 2; Adult 2 (separate approved packs); General 3+ deferred to a later phase (separate approved packs) |
+| ภารกิจกล้า (Dare Challenges) | Reveal one action/challenge; participants decide whether to do it, then continue. Some cards may later use the existing timer mechanism. | `ภารกิจ` | `end` — finite challenge deck | General 2; Adult 2 (separate approved packs); General 3+ deferred to a later phase (separate approved packs) |
 
 ### Why these five
 
