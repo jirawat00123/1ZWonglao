@@ -111,4 +111,23 @@ describe('Screen Wake Lock Controller', () => {
     await expect(Promise.all([first, second])).resolves.toEqual([true, true]);
     expect(requestCount).toBe(1);
   });
+
+  it('ยกเลิกคำขอที่ค้างอยู่เมื่อ Session จบก่อน Wake Lock ตอบกลับ', async () => {
+    const sentinel = new FakeSentinel();
+    let finishRequest: ((value: WakeLockSentinelLike) => void) | undefined;
+    const provider: ScreenWakeLockProvider = {
+      request() {
+        return new Promise((resolve) => { finishRequest = resolve; });
+      },
+    };
+    const controller = new ScreenWakeLockController(() => provider);
+
+    const pending = controller.request();
+    await controller.release();
+    finishRequest?.(sentinel);
+
+    await expect(pending).resolves.toBe(false);
+    expect(sentinel.released).toBe(true);
+    expect(controller.isActive).toBe(false);
+  });
 });
