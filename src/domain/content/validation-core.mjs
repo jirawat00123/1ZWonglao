@@ -26,9 +26,10 @@ function validateModes(value, issues) {
     else ids.add(id);
     if (!nonEmpty(mode['ชื่อ'])) issue(issues, path + '.ชื่อ', 'ต้องระบุชื่อโหมด');
     const players = mode['จำนวนผู้เล่น'];
-    if (!record(players)) issue(issues, path + '.จำนวนผู้เล่น', 'ต้องระบุกติกาจำนวนผู้เล่น');
-    else checkAllowedKeys(players, ['minPlayers', 'maxPlayers', 'กลุ่มที่เลือกได้'], path + '.จำนวนผู้เล่น', issues);
-    else {
+    if (!record(players)) {
+      issue(issues, path + '.จำนวนผู้เล่น', 'ต้องระบุกติกาจำนวนผู้เล่น');
+    } else {
+      checkAllowedKeys(players, ['minPlayers', 'maxPlayers', 'กลุ่มที่เลือกได้'], path + '.จำนวนผู้เล่น', issues);
       if (!integer(players.minPlayers) || players.minPlayers < 2) issue(issues, path + '.จำนวนผู้เล่น.minPlayers', 'ต้องเป็นจำนวนเต็มตั้งแต่ 2 ขึ้นไป');
       if (players.maxPlayers !== null && (!integer(players.maxPlayers) || !integer(players.minPlayers) || players.maxPlayers < players.minPlayers)) issue(issues, path + '.จำนวนผู้เล่น.maxPlayers', 'ต้องเป็น null หรือจำนวนเต็มไม่น้อยกว่า minPlayers');
       if (!Array.isArray(players['กลุ่มที่เลือกได้']) || players['กลุ่มที่เลือกได้'].some((v) => !nonEmpty(v))) issue(issues, path + '.จำนวนผู้เล่น.กลุ่มที่เลือกได้', 'ต้องเป็นรายการกลุ่มผู้เล่น');
