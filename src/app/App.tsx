@@ -8,6 +8,9 @@ import {
 } from '../services/preferences/preferences';
 import { sfxEngine } from '../services/audio/sfx-engine';
 import { devLog } from '../services/debug/dev-logger';
+import { loadContentBundle, ContentValidationError } from '../data/content-loader';
+import { getGameAvailability } from '../domain/content/content-filter';
+import type { GameAvailability } from '../domain/content/types';
 import {
   canContinueToGames,
   canSelectPlayerGroup,
@@ -51,6 +54,10 @@ export function App() {
   const [preferences, setPreferences] = useState<AppPreferences>(() => loadPreferences());
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [settingsFeedback, setSettingsFeedback] = useState<SettingsFeedback>(null);
+  const [catalogStatus, setCatalogStatus] = useState<'idle' | 'loading' | 'loaded' | 'error'>('idle');
+  const [catalogAvailability, setCatalogAvailability] = useState<GameAvailability[]>([]);
+  const [catalogError, setCatalogError] = useState('');
+  const [catalogRequest, setCatalogRequest] = useState(0);
   const settingsCloseRef = useRef<HTMLButtonElement>(null);
   const settingsPanelRef = useRef<HTMLElement>(null);
   const settingsTriggerRef = useRef<HTMLButtonElement>(null);
@@ -71,6 +78,40 @@ export function App() {
       window.removeEventListener('zwonglao:update-ready', onUpdateReady);
     };
   }, []);
+
+  useEffect(() => {
+    if (screen !== 'games' || !selectedMode || !selectedPlayers) return;
+
+    let active = true;
+    setCatalogStatus('loading');
+    setCatalogError('');
+
+    void loadContentBundle()
+      .then((bundle) => {
+        if (!active) return;
+        setCatalogAvailability(getGameAvailability(bundle, {
+          mode: selectedMode,
+          players: selectedPlayers,
+          device: displayMode,
+        }));
+        setCatalogStatus('loaded');
+      })
+      .catch((error: unknown) => {
+        if (!active) return;
+        const message = error instanceof ContentValidationError
+          ? error.message
+          : error instanceof Error
+            ? error.message
+            : 'เกิดข้อผิดพลาดที่ไม่ทราบสาเหตุ';
+        setCatalogError(message);
+        setCatalogStatus('error');
+        devLog.warn('โหลดคลังเกมไม่สำเร็จ', { error });
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [screen, selectedMode, selectedPlayers, displayMode, catalogRequest]);
 
   useEffect(() => {
     if (!settingsOpen) return;
@@ -359,13 +400,58 @@ export function App() {
               <span className="summary-chip">{displayMode === 'tv' ? 'จอใหญ่กลางวง' : 'มือถือ'}</span>
             </div>
 
-            <div className="empty-games" role="status">
-              <div className="empty-art" aria-hidden="true"><span className="empty-card empty-card--back">?</span><span className="empty-card empty-card--front">✳</span></div>
-              <h2>กำลังเตรียมคลังเกม</h2>
-              <p>รายการเกมจะปรากฏที่นี่เมื่อเพิ่มข้อมูลเกมและการ์ดแล้ว</p>
-              <p className="empty-note">ตัวเลือกของคุณพร้อมแล้ว สามารถกลับไปเปลี่ยนโหมดหรือจำนวนผู้เล่นได้</p>
-              <button className="secondary-button" type="button" onClick={goHome}>กลับไปหน้าแรก</button>
-            </div>
+{catalogStatus === 'loading' ? (
+              <div className="empty-games" role="status">
+                <h2>กำลังโหลดคลังเกม</h2>
+                <p>กำลังอ่านและตรวจสอบข้อมูลเกมตามตัวเลือกของคุณ</p>
+              </div>
+            ) : null}
+
+            {catalogStatus === 'error' ? (
+              <div className="empty-games catalog-error" role="alert">
+                <h2>อ่านคลังเกมไม่สำเร็จ</h2>
+                <p>ตรวจสอบ JSON ในโฟลเดอร์ public/content แล้วลองใหม่อีกครั้ง</p>
+                <pre>{catalogError}</pre>
+                <button className="secondary-button" type="button" onClick={() => setCatalogRequest((value) => value + 1)}>ลองโหลดอีกครั้ง</button>
+              </div>
+            ) : null}
+
+            {catalogStatus === 'loaded' && catalogAvailability.length === 0 ? (
+              <div className="empty-games" role="status">
+                <div className="empty-art" aria-hidden="true"><span className="empty-card empty-card--back">?</span><span className="empty-card empty-card--front">✳</span></div>
+                <h2>ยังไม่มีเกมในคลัง</h2>
+                <p>ยังไม่พบรายการเกมใน games-data.json</p>
+                <p className="empty-note">เมื่อเพิ่มข้อมูลเกมและการ์ดที่ผ่านการตรวจ เกมจะแสดงตามโหมด จำนวนผู้เล่น และอุปกรณ์ที่เลือก</p>
+                <button className="secondary-button" type="button" onClick={goHome}>กลับไปหน้าแรก</button>
+              </div>
+            ) : null}
+
+            {catalogStatus === 'loaded' && catalogAvailability.length > 0 ? (
+              <div className="game-catalog" aria-live="polite">
+                {catalogAvailability.map((item) => (
+                  <article className={`game-catalog-card ${item.isPlayable ? 'is-playable' : 'is-unavailable'}`} key={item.game.gameId}>
+                    <div className="game-catalog-heading">
+                      <span className="game-type-label">{item.game.gameType}</span>
+                      <span className={`game-catalog-status ${item.isPlayable ? 'is-ready' : 'is-not-ready'}`}>
+                        {item.isPlayable ? 'ผ่านเกณฑ์ Content' : 'เนื้อหายังไม่ครบ'}
+                      </span>
+                    </div>
+                    <h2>{item.game.name}</h2>
+                    <p>{item.game.description}</p>
+                    <div className="game-catalog-count">
+                      <strong>{item.playableCardCount}</strong>
+                      <span>/ {item.minPlayableCards} การ์ดขั้นต่ำที่ต้องมี</span>
+                    </div>
+                    <p className="game-catalog-note">
+                      {item.isPlayable
+                        ? 'ข้อมูลผ่านเงื่อนไขโหมด จำนวนผู้เล่น และรูปแบบอุปกรณ์แล้ว'
+                        : 'เกมนี้ยังไม่พร้อมเล่น เพราะจำนวนการ์ดหลังกรองยังไม่ถึงเกณฑ์ขั้นต่ำ'}
+                    </p>
+                    <p className="game-catalog-phase-note">ระบบเริ่มเกมจะพัฒนาใน Phase 3</p>
+                  </article>
+                ))}
+              </div>
+            ) : null}
           </section>
         )}
       </div>

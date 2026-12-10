@@ -293,6 +293,71 @@ button:disabled { cursor: not-allowed; }
 .empty-games h2 { margin: 0; color: var(--text); font-size: 1.25rem; font-weight: 950; }
 .empty-games p { max-width: 430px; margin: 9px 0 0; color: var(--muted); font-size: 0.84rem; line-height: 1.6; }
 .empty-games .empty-note { margin-top: 5px; color: var(--soft); font-size: 0.74rem; }
+.catalog-error pre {
+  width: 100%;
+  max-height: 220px;
+  overflow: auto;
+  margin: 14px 0 0;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 12px;
+  background: #101010;
+  color: #ff9a8d;
+  font: 0.72rem/1.55 ui-monospace, SFMono-Regular, Consolas, monospace;
+  text-align: left;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.game-catalog {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 14px;
+  align-items: stretch;
+}
+.game-catalog-card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  padding: 18px;
+  background: var(--surface);
+}
+.game-catalog-card.is-playable { border-color: var(--acid); }
+.game-catalog-card.is-unavailable { opacity: 0.78; }
+.game-catalog-heading {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.game-type-label,
+.game-catalog-status {
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 5px 8px;
+  color: var(--muted);
+  font-size: 0.68rem;
+  font-weight: 900;
+}
+.game-catalog-status.is-ready { border-color: var(--acid); color: var(--acid); }
+.game-catalog-status.is-not-ready { border-color: var(--coral); color: var(--coral); }
+.game-catalog-card h2 { margin: 18px 0 0; color: var(--text); font-size: 1.15rem; font-weight: 950; }
+.game-catalog-card > p { margin: 8px 0 0; color: var(--muted); font-size: 0.82rem; line-height: 1.55; }
+.game-catalog-count {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  margin-top: 18px;
+  color: var(--soft);
+  font-size: 0.75rem;
+}
+.game-catalog-count strong { color: var(--acid); font-size: 1.65rem; font-weight: 950; }
+.game-catalog-note { min-height: 42px; }
+.game-catalog-card .game-catalog-phase-note { margin-top: auto; padding-top: 18px; color: var(--soft); font-size: 0.7rem; }
+
 .secondary-button { min-height: 48px; margin-top: 22px; border: 2px solid var(--line-strong); border-radius: 8px; padding: 0 20px; background: #262626; color: var(--text); font-size: 0.85rem; font-weight: 900; cursor: pointer; box-shadow: 0 3px 0 #000; }
 .secondary-button:hover { border-color: var(--acid); }
 .secondary-button:active { transform: translateY(2px); box-shadow: 0 1px 0 #000; }
