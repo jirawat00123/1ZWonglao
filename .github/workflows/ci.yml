@@ -1,0 +1,30 @@
+name: ตรวจสอบโครงการ
+
+on:
+  push:
+    branches: [main, 'feature/**']
+  pull_request:
+    branches: [main]
+
+jobs:
+  quality-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: ดึงซอร์สโค้ด
+        uses: actions/checkout@v4
+      - name: ตั้งค่า Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: ติดตั้งแพ็กเกจ
+        run: npm install --no-audit --no-fund
+      - name: ตรวจรูปแบบและคุณภาพโค้ด
+        run: npm run lint
+      - name: ตรวจชนิดข้อมูล
+        run: npm run typecheck
+      - name: ทดสอบหน่วยย่อย
+        run: npm run test
+      - name: ตรวจไฟล์เนื้อหา
+        run: npm run validate:content
+      - name: สร้างไฟล์สำหรับเผยแพร่
+        run: npm run build

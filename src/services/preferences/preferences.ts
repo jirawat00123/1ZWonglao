@@ -1,0 +1,81 @@
+import { devLog } from '../debug/dev-logger';
+
+export const PREFERENCES_KEY = '1zwonglao:preferences:v1';
+
+export type AppPreferences = {
+  sfxEnabled: boolean;
+  sfxVolume: number;
+  hapticsEnabled: boolean;
+};
+
+type PreferenceStorage = Pick<Storage, 'getItem' | 'setItem'>;
+
+export const DEFAULT_PREFERENCES: AppPreferences = {
+  sfxEnabled: true,
+  sfxVolume: 0.65,
+  hapticsEnabled: true,
+};
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+export function sanitisePreferences(value: unknown): AppPreferences | null {
+  if (!isRecord(value)) return null;
+
+  const { sfxEnabled, sfxVolume, hapticsEnabled } = value;
+  if (typeof sfxEnabled !== 'boolean' || typeof hapticsEnabled !== 'boolean') return null;
+  if (typeof sfxVolume !== 'number' || !Number.isFinite(sfxVolume)) return null;
+  if (sfxVolume < 0 || sfxVolume > 1) return null;
+
+  return { sfxEnabled, sfxVolume, hapticsEnabled };
+}
+
+function getBrowserStorage(): PreferenceStorage | undefined {
+  try {
+    return typeof window === 'undefined' ? undefined : window.localStorage;
+  } catch (error) {
+    devLog.warn('เบราว์เซอร์ไม่อนุญาตให้เข้าถึงพื้นที่จัดเก็บค่าตั้งค่า', { error });
+    return undefined;
+  }
+}
+
+export function loadPreferences(storage = getBrowserStorage()): AppPreferences {
+  if (!storage) return { ...DEFAULT_PREFERENCES };
+
+  try {
+    const saved = storage.getItem(PREFERENCES_KEY);
+    if (!saved) return { ...DEFAULT_PREFERENCES };
+
+    const parsed: unknown = JSON.parse(saved);
+    const preferences = sanitisePreferences(parsed);
+    if (!preferences) {
+      devLog.warn('ค่าตั้งค่า SFX/Haptics ไม่ถูกต้อง: กลับไปใช้ค่าเริ่มต้น');
+      return { ...DEFAULT_PREFERENCES };
+    }
+    return preferences;
+  } catch (error) {
+    devLog.error('อ่านค่าตั้งค่า SFX/Haptics ไม่สำเร็จ: กลับไปใช้ค่าเริ่มต้น', { error });
+    return { ...DEFAULT_PREFERENCES };
+  }
+}
+
+export function savePreferences(
+  preferences: AppPreferences,
+  storage = getBrowserStorage(),
+): boolean {
+  if (!storage) return false;
+  const valid = sanitisePreferences(preferences);
+  if (!valid) {
+    devLog.error('บันทึกค่าตั้งค่าไม่ได้: พบชนิดข้อมูลหรือช่วงค่าที่ไม่ถูกต้อง');
+    return false;
+  }
+
+  try {
+    storage.setItem(PREFERENCES_KEY, JSON.stringify(valid));
+    return true;
+  } catch (error) {
+    devLog.error('บันทึกค่าตั้งค่า SFX/Haptics ไม่สำเร็จ', { error });
+    return false;
+  }
+}

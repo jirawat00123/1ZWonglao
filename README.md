@@ -1,55 +1,84 @@
-# 1ZWonglao — Phase 1 Revision 5
+# 1ZWonglao
 
-This branch contains the **tested Phase 1 Responsive App Shell Revision 5** package.
+เว็บแอปเกมปาร์ตี้แบบ Pass-and-Play สำหรับมือถือเครื่องเดียว และรองรับจอใหญ่กลางวง
 
-## Branch
+## เทคโนโลยี
 
-`feature/phase-1-responsive-app-shell-rev1`
+- React + TypeScript + Vite
+- PWA / Offline ด้วย `vite-plugin-pwa` และ Workbox
+- เสียงเอฟเฟกต์เท่านั้น (SFX) สังเคราะห์ด้วย Web Audio API
+- Vitest, Playwright และ Biome
 
-The app source is stored as a verified TAR.XZ package split into small text parts so it can be retrieved through Git. Run the bootstrap script once from the repository root to expand the source files into the working tree.
+## ความต้องการก่อนเริ่ม
 
-## Fresh clone
+- Node.js 26.x ตาม `.nvmrc`
+- npm ที่มากับ Node.js
+- Git
 
-```powershell
-git clone --branch feature/phase-1-responsive-app-shell-rev1 https://github.com/jirawat00123/1ZWonglao.git
-cd 1ZWonglao
-powershell -ExecutionPolicy Bypass -File .\INSTALL-PHASE-1-REV5.ps1
-npm install
-npm run dev
-```
-
-## Existing local clone
-
-First check that you have no uncommitted work:
+## ติดตั้งบน Windows
 
 ```powershell
-git status
 git fetch origin
-git switch --track origin/feature/phase-1-responsive-app-shell-rev1
-powershell -ExecutionPolicy Bypass -File .\INSTALL-PHASE-1-REV5.ps1
+git switch --track origin/feature/phase-0-foundation-pwa-offline-debug
 npm install
 npm run dev
 ```
 
-The installer checks the package SHA-256 before extraction and preserves the existing `.git` directory. It refuses to run when the Git working tree is not clean.
+หากเคย Checkout Branch นี้ไว้แล้ว ให้ใช้ `git switch feature/phase-0-foundation-pwa-offline-debug` แทนคำสั่งสลับ Branch ด้านบน
 
-After extraction, the application source files appear as untracked files in your local checkout. Review them, then use `git add` and `git commit` when you are ready to record them locally.
+เปิด URL ที่ Vite แสดงใน Terminal (ปกติคือ `http://localhost:5173`)
 
-## Phase 1 Revision 5 acceptance
+## คำสั่งที่ใช้บ่อย
 
-Product-owner local testing on Node.js v26.15.0 reported:
+```powershell
+npm run dev
+npm run lint
+npm run typecheck
+npm run test
+npm run validate:content
+npm run build
+npm run preview
+```
 
-- `npm run lint` — passed; 22 files checked, no diagnostics.
-- `npm run validate:content` — passed, including the Adult two-player restriction.
-- `npm run typecheck` — passed.
-- `npm run test` — passed; 2 test files, 10 tests.
-- `npm run build` — passed; Vite production build and PWA generation completed.
-- Manual desktop/mobile responsive, General/18+, Settings/SFX, Developer Tools and PWA Offline tests — passed.
+## กติกาการเลือกโหมด
 
-## Deferred known issue
+- โหมดทั่วไป: เล่นได้ 2 คน หรือ 3 คนขึ้นไป ใช้ระดับความแรง 1–2
+- โหมด 18+: เล่นได้เฉพาะ 2 คน ใช้ระดับความแรง 3–4
+- เมื่อเลือกโหมด 18+ ระบบเลือก 2 คนให้อัตโนมัติ และปิดตัวเลือก 3 คนขึ้นไป
+- เมื่อกลับโหมดทั่วไป จำนวนผู้เล่นคงเป็น 2 คน และสามารถเลือก 3 คนขึ้นไปได้
 
-Haptics did not produce physical vibration on the tested desktop and mobile devices/browsers. This is recorded for a later fix and does not block the accepted Phase 1 Revision 5 test result.
+## Developer Debugging
 
-## Git safety
+- คลิกขวาและเลือก Inspect ได้ตามปกติ
+- เปิด DevTools ด้วย F12 หรือคีย์ลัดมาตรฐานได้
+- ไม่ปิดกั้น Context Menu หรือ DevTools
+- เปิด Source Maps ใน Vite ด้วย `build.sourcemap: true`
+- Error Log ของระบบจะแสดงเป็นภาษาไทยใน Console เมื่อเป็น Development Mode
 
-This is a feature branch only. **No merge into `main` has been performed or authorized.**
+## PWA และ Offline
+
+ต้องเปิดเว็บออนไลน์อย่างน้อยหนึ่งครั้งเพื่อให้ Service Worker ดาวน์โหลดและแคช App Shell กับไฟล์เนื้อหา หลังแคชสำเร็จแล้วจึงเปิดใช้งาน Offline ได้ การทดสอบ Service Worker ใช้ `npm run build` และ `npm run preview` หรือโฮสต์ผ่าน HTTPS
+
+## ไฟล์เนื้อหา
+
+แก้ไขไฟล์ใน `public/content/` ได้โดยตรง:
+
+- `cards-data.json` — คลังการ์ด
+- `games-data.json` — รายละเอียดเกม
+- `game-modes.json` — โหมดทั่วไปและโหมด 18+ พร้อมเงื่อนไขจำนวนผู้เล่น
+- `intensity-levels.json` — ระดับความแรง
+- `rules-th.md` — กติกาภาษาไทย
+
+การ์ดโหมด 18+ ทุกใบต้องกำหนด `minPlayers: 2` และ `maxPlayers: 2`
+
+## การตั้งค่าและขอบเขตเสียง
+
+- มีเฉพาะเสียงเอฟเฟกต์ (SFX) ไม่มีเพลงพื้นหลังและไม่มีเสียงพูด
+- Settings เปิดได้จากทุกหน้าที่มีในรุ่นนี้
+- ปรับเปิด/ปิด SFX, ระดับเสียง 0–100%, เปิด/ปิด Haptics, ทดสอบ SFX/Haptics และคืนค่าเริ่มต้นได้
+- การตั้งค่าถูกบันทึกลง `localStorage` ทันที
+- โฟลเดอร์ `public/audio/sfx/` ใช้เก็บไฟล์ SFX ที่มีสิทธิ์ใช้งานเท่านั้น รุ่นนี้สังเคราะห์เสียงด้วย Web Audio API
+
+## หมายเหตุ
+
+หน้าจอหน้าแรกและหน้าเลือกเกมอยู่ใน Development Phase 1 ส่วนระบบเล่นเกมและการอ่านคลังเกมจริงจะพัฒนาในเฟสถัดไป
