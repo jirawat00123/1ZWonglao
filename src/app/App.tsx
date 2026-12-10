@@ -32,7 +32,7 @@ import {
   type PlayerGroup,
 } from '../features/home/home-selection';
 
-type Notice = 'offline-ready' | 'update-ready' | null;
+type Notice = 'offline-ready' | 'update-ready' | 'haptics-unavailable' | null;
 type Screen = 'home' | 'games' | 'rules' | 'playing' | 'ended';
 type DisplayMode = 'mobile' | 'tv';
 type SettingsFeedback = 'sfx-ok' | 'haptics-ok' | 'haptics-unavailable' | 'reset' | null;
@@ -76,6 +76,7 @@ export function App() {
   const settingsCloseRef = useRef<HTMLButtonElement>(null);
   const settingsPanelRef = useRef<HTMLElement>(null);
   const settingsTriggerRef = useRef<HTMLButtonElement>(null);
+  const hapticsUnsupportedNotifiedRef = useRef(false);
 
   const reconcileGameSessionTime = useCallback((now: number) => {
     setGameSession((current) => current ? syncGameSessionTime(current, now) : current);
@@ -343,7 +344,11 @@ export function App() {
   }
 
   return (
-    <main className={`app-shell ${displayMode === 'tv' ? 'app-shell--tv' : ''}`}>
+    <main className={[
+      'app-shell',
+      displayMode === 'tv' ? 'app-shell--tv' : '',
+      preferences.reducedMotion ? 'app-shell--reduced-motion' : '',
+    ].filter(Boolean).join(' ')}>
       <div className="app-frame">
         <header className="topbar">
           <button className="brand" type="button" onClick={goHome} disabled={isGameFlow} aria-label="กลับหน้าแรก 1ZWonglao">
@@ -668,6 +673,20 @@ export function App() {
                 </button>
               </div>
 
+              <div className="setting-row setting-row--toggle">
+                <div><h3>ลดการเคลื่อนไหว</h3><p>ลด Animation และ Transition ที่ไม่จำเป็น</p></div>
+                <button
+                  className={`switch ${preferences.reducedMotion ? 'is-on' : ''}`}
+                  type="button"
+                  role="switch"
+                  aria-checked={preferences.reducedMotion}
+                  onClick={() => updatePreference({ ...preferences, reducedMotion: !preferences.reducedMotion })}
+                >
+                  <span />
+                  <span className="sr-only">{preferences.reducedMotion ? 'เปิดการลดการเคลื่อนไหว' : 'ปิดการลดการเคลื่อนไหว'}</span>
+                </button>
+              </div>
+
               <div className="settings-tests">
                 <button className="test-button" type="button" onClick={() => void testSfx()}>ทดลองเสียงเอฟเฟกต์</button>
                 <button className="test-button" type="button" onClick={testHaptics}>ทดลองการสั่น</button>
@@ -690,7 +709,11 @@ export function App() {
 
       {notice && (
         <aside className="pwa-notice" role="status">
-          <p>{notice === 'offline-ready' ? 'แอปพร้อมเปิดใช้งานแบบออฟไลน์แล้ว' : 'มีเวอร์ชันใหม่พร้อมอัปเดต'}</p>
+          <p>{notice === 'offline-ready'
+              ? 'แอปพร้อมเปิดใช้งานแบบออฟไลน์แล้ว'
+              : notice === 'update-ready'
+                ? 'มีเวอร์ชันใหม่พร้อมอัปเดต'
+                : 'อุปกรณ์หรือเบราว์เซอร์นี้ไม่รองรับการสั่น แต่ยังเล่นเกมได้ตามปกติ'}</p>
           {notice === 'update-ready' ? (
             <button type="button" onClick={() => void applyPwaUpdate()}>อัปเดตแอป</button>
           ) : (
