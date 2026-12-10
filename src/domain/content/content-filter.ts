@@ -35,9 +35,11 @@ export function filterCardsForGame(bundle: ContentBundle, game: GameDefinition, 
 export function getGameAvailability(bundle: ContentBundle, selection: ContentSelection): GameAvailability[] {
   return bundle.games.map((game) => {
     const cards = filterCardsForGame(bundle, game, selection);
+    const wheelCategories = bundle.wheelCategories?.filter((category) => category.gameId === game.gameId);
     return {
       game,
       cards,
+      ...(wheelCategories ? { wheelCategories } : {}),
       playableCardCount: cards.length,
       minPlayableCards: game.minPlayableCards,
       isPlayable: cards.length >= game.minPlayableCards,

@@ -76,10 +76,12 @@ function validateGames(value, issues) {
   value.forEach((game, i) => {
     const path = 'games[' + i + ']';
     if (!record(game)) { issue(issues, path, 'ข้อมูลเกมต้องเป็น Object'); return; }
-    checkAllowedKeys(game, ['gameId', 'name', 'description', 'gameType', 'minPlayableCards', 'deckExhaustion'], path, issues);
+    checkAllowedKeys(game, ['gameId', 'name', 'description', 'gameType', 'mechanic', 'minPlayableCards', 'deckExhaustion'], path, issues);
     ['gameId', 'name', 'description'].forEach((key) => { if (!nonEmpty(game[key])) issue(issues, path + '.' + key, 'ต้องเป็นข้อความที่ไม่ว่าง'); });
     if (!GAME_TYPES.has(game.gameType)) issue(issues, path + '.gameType', 'ต้องเป็น ผลัดกันเล่น, โหวต หรือ ภารกิจ');
     if (!integer(game.minPlayableCards) || game.minPlayableCards < 1) issue(issues, path + '.minPlayableCards', 'ต้องเป็นจำนวนเต็มตั้งแต่ 1 ขึ้นไป');
+    if (game.mechanic !== undefined && game.mechanic !== 'wheel') issue(issues, path + '.mechanic', 'รองรับ mechanic: wheel หรือไม่กำหนดสำหรับเกมมาตรฐาน');
+    if (game.mechanic === 'wheel' && game.gameType !== 'ภารกิจ') issue(issues, path + '.mechanic', 'เกม wheel ต้องใช้ gameType: ภารกิจ');
     if (game.deckExhaustion !== undefined && !['end', 'reshuffle'].includes(game.deckExhaustion)) issue(issues, path + '.deckExhaustion', 'ต้องเป็น end หรือ reshuffle');
     if (nonEmpty(game.gameId)) {
       if (games.has(game.gameId)) issue(issues, path + '.gameId', 'gameId ซ้ำ: ' + game.gameId);
@@ -129,6 +131,48 @@ function validateCards(value, games, modeDefinitions, relationships, levels, iss
   });
 }
 
+
+function validateWheelCategories(value, games, cards, issues) {
+  if (!Array.isArray(value)) { issue(issues, 'wheelCategories', 'wheel-categories.json ต้องเป็น Array'); return; }
+  const categoryIds = new Set();
+  const mapped = new Set();
+  const cardById = new Map(cards.filter((card) => record(card) && nonEmpty(card.cardId)).map((card) => [card.cardId, card]));
+  value.forEach((category, i) => {
+    const path = 'wheelCategories[' + i + ']';
+    if (!record(category)) { issue(issues, path, 'ข้อมูลหมวดหมู่วงล้อต้องเป็น Object'); return; }
+    checkAllowedKeys(category, ['gameId', 'categoryId', 'label', 'cardIds'], path, issues);
+    if (!nonEmpty(category.gameId)) issue(issues, path + '.gameId', 'ต้องระบุ gameId');
+    if (!nonEmpty(category.categoryId)) issue(issues, path + '.categoryId', 'ต้องระบุ categoryId');
+    if (!nonEmpty(category.label)) issue(issues, path + '.label', 'ต้องระบุชื่อหมวดหมู่');
+    const game = games.get(category.gameId);
+    if (!game || game.mechanic !== 'wheel') issue(issues, path + '.gameId', 'หมวดหมู่ต้องอ้างถึงเกมที่กำหนด mechanic: wheel');
+    const key = String(category.gameId) + ':' + String(category.categoryId);
+    if (categoryIds.has(key)) issue(issues, path + '.categoryId', 'categoryId ซ้ำในเกมเดียวกัน');
+    categoryIds.add(key);
+    if (!Array.isArray(category.cardIds) || category.cardIds.length === 0) { issue(issues, path + '.cardIds', 'แต่ละหมวดต้องมี cardId อย่างน้อย 1 ใบ'); return; }
+    const local = new Set();
+    category.cardIds.forEach((cardId, j) => {
+      const cp = path + '.cardIds[' + j + ']';
+      if (!nonEmpty(cardId)) { issue(issues, cp, 'cardId ต้องเป็นข้อความที่ไม่ว่าง'); return; }
+      if (local.has(cardId)) issue(issues, cp, 'cardId ซ้ำในหมวดเดียวกัน');
+      local.add(cardId);
+      const card = cardById.get(cardId);
+      if (!card) issue(issues, cp, 'ไม่พบ cardId ใน cards-data.json: ' + cardId);
+      else if (card.gameId !== category.gameId) issue(issues, cp, 'การ์ดต้องอ้างถึงเกมเดียวกับหมวดหมู่');
+      if (mapped.has(cardId)) issue(issues, cp, 'การ์ดหนึ่งใบต้องอยู่ใน Wheel Category ได้เพียงหมวดเดียว');
+      mapped.add(cardId);
+    });
+  });
+  for (const [gameId, game] of games.entries()) {
+    if (game.mechanic !== 'wheel') continue;
+    const group = value.filter((category) => record(category) && category.gameId === gameId);
+    if (group.length !== 8) issue(issues, 'wheelCategories', gameId + ' ต้องมีหมวดหมู่ 8 หมวดพอดี');
+    cards.filter((card) => record(card) && card.gameId === gameId).forEach((card) => {
+      if (!mapped.has(card.cardId)) issue(issues, 'wheelCategories', 'ยังไม่ได้ผูกการ์ด ' + card.cardId + ' กับหมวดหมู่');
+    });
+  }
+}
+
 /** Empty games/cards arrays are valid while content packs are being authored. */
 export function validateContentBundle(bundle) {
   const issues = [];
@@ -137,5 +181,6 @@ export function validateContentBundle(bundle) {
   const levels = validateLevels(bundle.intensityLevels, issues);
   const games = validateGames(bundle.games, issues);
   validateCards(bundle.cards, games, modeResult.modes, modeResult.relationships, levels, issues);
+  validateWheelCategories(bundle.wheelCategories ?? [], games, Array.isArray(bundle.cards) ? bundle.cards : [], issues);
   return issues;
 }

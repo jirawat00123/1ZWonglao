@@ -22,6 +22,7 @@ import {
   restartGameSession,
   startChallengeTimer,
   startGameSession,
+  spinWheelSession,
   syncGameSessionTime,
   type GameSession,
 } from '../domain/game-engine/game-session';
@@ -404,6 +405,18 @@ export function App() {
     }
   }
 
+  function spinCurrentWheel(): void {
+    if (!gameSession) return;
+    try {
+      const duration = preferences.reducedMotion ? 120 : 5_000;
+      setGameSession(spinWheelSession(gameSession, Math.random, Date.now(), duration));
+      void playSfxFromGesture(SFX_EVENT_SOUND_MAP.selection);
+      playHaptics('select-game');
+    } catch (error) {
+      devLog.warn('หมุนวงล้อไม่สำเร็จ', { error });
+    }
+  }
+
   function startChallengeCurrentTimer(): void {
     if (!gameSession) return;
     try {
@@ -717,7 +730,7 @@ export function App() {
                     <div className="game-catalog-heading">
                       <span className="game-type-label">{item.game.gameType}</span>
                       <span className={`game-catalog-status ${item.isPlayable ? 'is-ready' : 'is-not-ready'}`}>
-                        {!item.isPlayable ? 'เนื้อหายังไม่ครบ' : item.game.gameType === 'ผลัดกันเล่น' ? 'พร้อมเล่น' : 'รอ Phase 4'}
+                        {!item.isPlayable ? 'เนื้อหายังไม่ครบ' : item.game.mechanic === 'wheel' || item.game.gameType === 'ผลัดกันเล่น' ? 'พร้อมเล่น' : 'รอ Phase 4'}
                       </span>
                     </div>
                     <h2>{item.game.name}</h2>
@@ -729,17 +742,19 @@ export function App() {
                     <p className="game-catalog-note">
                       {!item.isPlayable
                         ? 'เกมนี้ยังไม่พร้อมเล่น เพราะจำนวนการ์ดหลังกรองยังไม่ถึงเกณฑ์ขั้นต่ำ'
-                        : item.game.gameType === 'ผลัดกันเล่น'
-                          ? 'เกมนี้ผ่านการกรองและสามารถเข้าสู่หน้ากติกาก่อนเริ่มได้'
-                          : 'กลไกโหวตและภารกิจจะพัฒนาใน Phase 4'}
+                        : item.game.mechanic === 'wheel'
+                          ? 'วงล้อสุ่มหมวดหมู่ก่อน แล้วสุ่มคำสั่งจากหมวดที่ได้'
+                          : item.game.gameType === 'ผลัดกันเล่น'
+                            ? 'เกมนี้ผ่านการกรองและสามารถเข้าสู่หน้ากติกาก่อนเริ่มได้'
+                            : 'กลไกโหวตและภารกิจจะพัฒนาใน Phase 4'}
                     </p>
                     <button
                       className="catalog-play-button"
                       type="button"
-                      disabled={!item.isPlayable || item.game.gameType !== 'ผลัดกันเล่น'}
+                      disabled={!item.isPlayable || (item.game.gameType !== 'ผลัดกันเล่น' && item.game.mechanic !== 'wheel')}
                       onClick={() => openGameSession(item)}
                     >
-                      {!item.isPlayable ? 'เนื้อหายังไม่พร้อม' : item.game.gameType === 'ผลัดกันเล่น' ? 'เลือกเกมนี้' : 'รอ Phase 4'}
+                      {!item.isPlayable ? 'เนื้อหายังไม่พร้อม' : item.game.mechanic === 'wheel' || item.game.gameType === 'ผลัดกันเล่น' ? 'เลือกเกมนี้' : 'รอ Phase 4'}
                     </button>
                   </article>
                 ))}
@@ -764,6 +779,8 @@ export function App() {
             displayMode={displayMode}
             isDevPreview={isDevPreview}
             onStart={startSelectedGame}
+            onSpinWheel={spinCurrentWheel}
+            reducedMotion={preferences.reducedMotion}
             onStartChallengeTimer={startChallengeCurrentTimer}
             onSyncTime={reconcileGameSessionTime}
             onContinue={continueGame}

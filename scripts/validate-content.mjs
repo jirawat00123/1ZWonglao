@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 import { validateContentBundle } from '../src/domain/content/validation-core.mjs';
 
 let failed = false;
-const schemaFiles = ['card.schema.json', 'game.schema.json', 'mode.schema.json', 'intensity-level.schema.json'];
+const schemaFiles = ['card.schema.json', 'game.schema.json', 'mode.schema.json', 'intensity-level.schema.json', 'wheel-categories.schema.json'];
 
 for (const fileName of schemaFiles) {
   try {
@@ -21,6 +21,7 @@ const files = {
   games: 'games-data.json',
   modes: 'game-modes.json',
   intensityLevels: 'intensity-levels.json',
+  wheelCategories: 'wheel-categories.json',
 };
 const bundle = {};
 

@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://1zwonglao.local/schemas/wheel-categories.schema.json",
+  "title": "1ZWonglao Wheel Category Mapping",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "gameId",
+      "categoryId",
+      "label",
+      "cardIds"
+    ],
+    "properties": {
+      "gameId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "categoryId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "label": {
+        "type": "string",
+        "minLength": 1
+      },
+      "cardIds": {
+        "type": "array",
+        "minItems": 1,
+        "uniqueItems": true,
+        "items": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

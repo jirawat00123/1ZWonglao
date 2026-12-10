@@ -83,3 +83,17 @@
 .dev-preview-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
 .dev-preview-actions .dev-preview-button{min-height:54px}
 @media(max-width:600px){.dev-preview-actions{grid-template-columns:1fr}}
+
+/* Phase 6 — dedicated Random Wheel presentation */
+.wheel-game-screen{align-items:stretch}
+.wheel-stage{position:relative;width:min(78vw,360px);aspect-ratio:1;margin:8px auto 0}
+.wheel-pointer{position:absolute;z-index:3;top:-13px;left:50%;transform:translateX(-50%);color:var(--acid);font-size:2rem;line-height:1;text-shadow:0 2px 3px #000}
+.wheel-disc{position:absolute;inset:0;overflow:hidden;border:8px solid var(--line-strong);border-radius:50%;background:conic-gradient(#37402b 0deg 45deg,#30352b 45deg 90deg,#46302c 90deg 135deg,#3a303e 135deg 180deg,#303b40 180deg 225deg,#3b3a2c 225deg 270deg,#40332d 270deg 315deg,#303e35 315deg 360deg);box-shadow:0 9px 0 #000,0 0 0 5px rgb(255 255 255 / 5%);transition-property:transform;transition-timing-function:cubic-bezier(.08,.82,.12,1);will-change:transform}
+.wheel-disc::after{position:absolute;top:50%;left:50%;width:56px;height:56px;transform:translate(-50%,-50%);border:5px solid var(--line-strong);border-radius:50%;background:var(--acid);content:""}
+.wheel-label{position:absolute;top:50%;left:50%;display:grid;width:94px;min-height:48px;place-items:center;color:#fff;font-size:clamp(.58rem,2.2vw,.72rem);font-weight:950;line-height:1.2;text-align:center;text-shadow:0 1px 3px #000;overflow-wrap:anywhere}
+.wheel-status{min-height:28px;margin:2px auto 0;color:var(--acid);font-size:.9rem;font-weight:950;text-align:center}
+.wheel-result-card{min-height:220px;flex:0 1 auto;gap:14px}
+.wheel-result-card h1{max-width:740px;font-size:clamp(1.15rem,3.8vw,2rem);line-height:1.35}
+.wheel-result-card .game-card-prompt{font-size:clamp(1rem,2.5vw,1.45rem)}
+@media(max-width:420px){.wheel-stage{width:min(82vw,320px)}.wheel-label{width:78px;font-size:.58rem}.wheel-result-card{padding:17px 13px}}
+@media(prefers-reduced-motion:reduce){.wheel-disc{transition-duration:120ms!important}}

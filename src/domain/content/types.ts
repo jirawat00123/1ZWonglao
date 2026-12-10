@@ -2,6 +2,7 @@ export type GameModeId = 'general' | 'adult';
 export type PlayerGroup = 'two' | 'three-plus';
 export type DeviceMode = 'mobile' | 'tv';
 export type GameType = 'ผลัดกันเล่น' | 'โหวต' | 'ภารกิจ';
+export type GameMechanic = 'wheel';
 
 export interface GameCard {
   cardId: string;
@@ -27,6 +28,8 @@ export interface GameDefinition {
   name: string;
   description: string;
   gameType: GameType;
+  /** Dedicated presentation and interaction mechanic; omitted for standard games. */
+  mechanic?: GameMechanic;
   minPlayableCards: number;
   /** Behavior after the current shuffled deck is exhausted. Defaults to end. */
   deckExhaustion?: 'end' | 'reshuffle';
@@ -54,9 +57,18 @@ export interface IntensityLevel {
   คำอธิบาย: string;
 }
 
+export interface WheelCategoryDefinition {
+  gameId: string;
+  categoryId: string;
+  label: string;
+  cardIds: string[];
+}
+
 export interface ContentBundle {
   cards: GameCard[];
   games: GameDefinition[];
+  /** Wheel mapping remains separate; no category field is added to GameCard. */
+  wheelCategories?: WheelCategoryDefinition[];
   modes: { โหมด: GameModeDefinition[] };
   intensityLevels: { ระดับความแรง: IntensityLevel[] };
 }
@@ -70,6 +82,7 @@ export interface ContentSelection {
 export interface GameAvailability {
   game: GameDefinition;
   cards: GameCard[];
+  wheelCategories?: WheelCategoryDefinition[];
   playableCardCount: number;
   minPlayableCards: number;
   isPlayable: boolean;

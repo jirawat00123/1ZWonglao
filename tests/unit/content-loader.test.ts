@@ -36,6 +36,7 @@ const emptyBundle = {
   'games-data.json': [],
   'game-modes.json': modes,
   'intensity-levels.json': intensityLevels,
+  'wheel-categories.json': [],
 };
 
 function makeFetcher(payload: Record<string, unknown>, status = 200): typeof fetch {
@@ -47,7 +48,7 @@ function makeFetcher(payload: Record<string, unknown>, status = 200): typeof fet
 }
 
 describe('Content Loader', () => {
-  it('โหลด JSON ทั้งสี่ชุดและยอมรับคลังเกมว่างระหว่างจัดทำ Content Pack', async () => {
+  it('โหลด JSON ทั้งห้าชุดและยอมรับคลังเกมว่างระหว่างจัดทำ Content Pack', async () => {
     const requested: string[] = [];
     const fetcher: typeof fetch = async (input) => {
       const url = String(input);
@@ -63,12 +64,13 @@ describe('Content Loader', () => {
     const bundle = await loadContentBundle(fetcher);
     expect(bundle.cards).toEqual([]);
     expect(bundle.games).toEqual([]);
-    expect(requested).toHaveLength(4);
+    expect(requested).toHaveLength(5);
     expect(requested).toEqual(expect.arrayContaining([
       expect.stringContaining('cards-data.json'),
       expect.stringContaining('games-data.json'),
       expect.stringContaining('game-modes.json'),
       expect.stringContaining('intensity-levels.json'),
+      expect.stringContaining('wheel-categories.json'),
     ]));
   });
 

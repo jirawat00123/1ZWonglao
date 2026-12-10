@@ -6,6 +6,7 @@ const CONTENT_FILES = {
   games: 'games-data.json',
   modes: 'game-modes.json',
   intensityLevels: 'intensity-levels.json',
+  wheelCategories: 'wheel-categories.json',
 } as const;
 
 export class ContentLoadError extends Error {
@@ -39,13 +40,14 @@ async function readJson(fileName: string, fetcher: typeof fetch): Promise<unknow
 }
 
 export async function loadContentBundle(fetcher: typeof fetch = fetch): Promise<ContentBundle> {
-  const [cards, games, modes, intensityLevels] = await Promise.all([
+  const [cards, games, modes, intensityLevels, wheelCategories] = await Promise.all([
     readJson(CONTENT_FILES.cards, fetcher),
     readJson(CONTENT_FILES.games, fetcher),
     readJson(CONTENT_FILES.modes, fetcher),
     readJson(CONTENT_FILES.intensityLevels, fetcher),
+    readJson(CONTENT_FILES.wheelCategories, fetcher),
   ]);
-  const bundle = { cards, games, modes, intensityLevels };
+  const bundle = { cards, games, modes, intensityLevels, wheelCategories };
   const issues = validateContentBundle(bundle);
   if (issues.some((item) => item.severity === 'error')) throw new ContentValidationError(issues);
   return bundle as ContentBundle;
