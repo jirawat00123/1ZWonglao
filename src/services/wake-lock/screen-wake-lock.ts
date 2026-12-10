@@ -14,14 +14,22 @@ type WakeLockNavigator = Navigator & {
 };
 
 function getBrowserProvider(): ScreenWakeLockProvider | undefined {
-  if (typeof navigator === 'undefined' || typeof document === 'undefined') return undefined;
+  if (typeof navigator === 'undefined' || typeof document === 'undefined' || typeof window === 'undefined') {
+    return undefined;
+  }
   if (!window.isSecureContext) return undefined;
   return (navigator as WakeLockNavigator).wakeLock;
 }
 
+type PendingRequest = {
+  generation: number;
+  promise: Promise<boolean>;
+};
+
 export class ScreenWakeLockController {
   private sentinel: WakeLockSentinelLike | null = null;
-  private pendingRequest: Promise<boolean> | null = null;
+  private pendingRequest: PendingRequest | null = null;
+  private generation = 0;
 
   constructor(
     private readonly getProvider: () => ScreenWakeLockProvider | undefined = getBrowserProvider,
@@ -33,23 +41,31 @@ export class ScreenWakeLockController {
 
   async request(): Promise<boolean> {
     if (this.isActive) return true;
-    if (this.pendingRequest) return this.pendingRequest;
 
-    this.pendingRequest = this.requestInternal();
+    const requestGeneration = this.generation;
+    if (this.pendingRequest?.generation === requestGeneration) {
+      return this.pendingRequest.promise;
+    }
+
+    const promise = this.requestInternal(requestGeneration);
+    this.pendingRequest = { generation: requestGeneration, promise };
     try {
-      return await this.pendingRequest;
+      return await promise;
     } finally {
-      this.pendingRequest = null;
+      if (this.pendingRequest?.promise === promise) this.pendingRequest = null;
     }
   }
 
-  private async requestInternal(): Promise<boolean> {
+  private async requestInternal(requestGeneration: number): Promise<boolean> {
     const provider = this.getProvider();
     if (!provider) return false;
 
     try {
       const sentinel = await provider.request('screen');
-      if (sentinel.released) return false;
+      if (sentinel.released || requestGeneration !== this.generation) {
+        if (!sentinel.released) await sentinel.release();
+        return false;
+      }
       this.sentinel = sentinel;
       sentinel.addEventListener('release', () => {
         if (this.sentinel === sentinel) this.sentinel = null;
@@ -62,6 +78,7 @@ export class ScreenWakeLockController {
   }
 
   async release(): Promise<void> {
+    this.generation += 1;
     const current = this.sentinel;
     this.sentinel = null;
     if (!current || current.released) return;
