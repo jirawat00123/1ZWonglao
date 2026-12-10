@@ -1,97 +1,97 @@
-# Phase 6 — Product Owner Decision Log
+# Phase 6 — บันทึกการตัดสินใจของเจ้าของผลิตภัณฑ์
 
-**Project:** 1ZWonglao  
-**Date recorded:** 10 December 2026  
+**โครงการ:** 1ZWonglao  
+**วันที่บันทึก:** 10 ธันวาคม 2026  
 **Branch:** `feature/phase-6-production-content-packs`  
-**Source:** Product Owner's consolidated answers to the Phase 6 requirement review
+**แหล่งข้อมูล:** คำตอบที่เจ้าของผลิตภัณฑ์รวบรวมจากการทบทวนความต้องการของ Phase 6
 
-This log records decisions actually supplied by the Product Owner. Items marked pending must not be invented or silently treated as approved. Safety constraints in Section 4 are mandatory implementation boundaries.
+เอกสารนี้บันทึกเฉพาะการตัดสินใจที่เจ้าของผลิตภัณฑ์ระบุไว้จริง หัวข้อที่ระบุว่ายังรอตัดสินใจ ห้ามคาดเดาหรือถือว่าได้รับอนุมัติแล้วโดยไม่ได้รับการยืนยัน ข้อกำหนดด้านความปลอดภัยในหัวข้อ 4 เป็นขอบเขตบังคับสำหรับการพัฒนาและจัดทำเนื้อหา
 
-## 1. Confirmed product decisions
+## 1. ข้อกำหนดที่เจ้าของผลิตภัณฑ์ยืนยันแล้ว
 
-| Area | Recorded decision |
+| หัวข้อ | ข้อกำหนดที่บันทึกไว้ |
 |---|---|
-| Phase scope | Build only the main games first. Additional games may be delivered in later phases. |
-| Development sequence | Implement one game at a time. Review and approve its samples before completing the full pack and moving to the next game. |
-| Game list | Not decided yet. |
-| General mode | Keep 2-player and 3+-player groups. |
-| Adult mode | Keep Adult 18+ for exactly 2 people only. |
-| General relationships / intensity | เพื่อนซี้: levels 1–2; คู่รัก (General): levels 1–2. |
-| Adult relationship / intensity | Consolidate the Adult couple content previously represented by ผู้ใหญ่ 18+ and 18+ สุดขีด under คู่รัก (Adult), with intensity levels 3–4. The exact relationship tag and migration in `game-modes.json` must be made consistently when the content matrix is approved. |
-| Categories | Do not add a `category` field in Phase 6. Continue using the existing `relationships` and `intensityLevel` filters. |
-| Quantity | Cards per game / pack and minimum playable counts are not decided yet. |
-| Deck lifecycle | Different games may behave differently. An ongoing/random game such as a wheel should continue until players manually stop; finite card/deck games may exhaust and end. Confirm the exact behavior for each game. |
-| Game mechanics | Per-game `gameType` and any required engine extension are deferred until each game's design is decided. |
-| Game rules | Every game specification must document start, step-by-step play, card reveal, progression, end conditions, and special rules. |
-| Timers | Not decided yet; specify per game. |
-| Secret / Phone Handoff | Not decided yet; specify per game. |
-| Skip control | Product Owner prefers no dedicated Skip button; cards should explain their own rules. |
-| Penalty direction | The requested tone includes funny, game-specific and alcohol-related consequences. Mandatory drinking as a penalty is not an approved implementation requirement; see Section 4. |
-| Language | Thai only for Phase 6. Prioritize natural, idiomatic Thai for close friends, friend groups and couples. Do not extend the schema for English in this phase. |
-| Tone | Use the appropriate blend of Casual, Funny, Creative, Competitive, Deep and Adult according to each game and pack. The Product Owner requests a strong Adult intensity for the Adult packs. |
-| Acceptance sequence | One game at a time, with review and explicit approval of representative samples before authoring its full pack. |
+| ขอบเขต Phase | ทำเฉพาะเกมหลักก่อน ส่วนเกมเพิ่มเติมสามารถพัฒนาใน Phase ถัดไปได้ |
+| ลำดับการพัฒนา | พัฒนาทีละเกม ตรวจสอบและอนุมัติตัวอย่างของเกมนั้นก่อน จึงผลิตชุดการ์ดฉบับเต็มและเริ่มเกมถัดไป |
+| รายชื่อเกม | ยังไม่ได้ตัดสินใจ |
+| โหมดทั่วไป (General) | รองรับกลุ่มผู้เล่น 2 คน และ 3 คนขึ้นไป |
+| โหมดผู้ใหญ่ 18+ (Adult) | รองรับผู้เล่น 2 คนเท่านั้น |
+| ความสัมพันธ์ / ระดับความแรงของโหมดทั่วไป | เพื่อนซี้: ระดับ 1–2; คู่รัก (General): ระดับ 1–2 |
+| ความสัมพันธ์ / ระดับความแรงของโหมดผู้ใหญ่ | รวมเนื้อหาคู่รักสำหรับผู้ใหญ่ ซึ่งเดิมแยกเป็น ผู้ใหญ่ 18+ และ 18+ สุดขีด ให้อยู่ภายใต้ คู่รัก (Adult) โดยใช้ระดับความแรง 3–4 เมื่ออนุมัติ Content Matrix แล้ว ต้องปรับ Tag ความสัมพันธ์และย้ายข้อมูลใน `game-modes.json` ให้สอดคล้องกัน |
+| หมวดหมู่เนื้อหา | ไม่เพิ่มฟิลด์ `category` ใน Phase 6 ให้ใช้ตัวกรอง `relationships` และ `intensityLevel` ที่มีอยู่เดิม |
+| จำนวนการ์ด | ยังไม่ได้ตัดสินใจจำนวนการ์ดต่อเกม / ต่อชุด และจำนวนการ์ดขั้นต่ำที่เล่นได้ |
+| วงจรการเล่นของชุดการ์ด | แต่ละเกมสามารถมีรูปแบบแตกต่างกันได้ เกมที่เล่นต่อเนื่องหรือสุ่มได้เรื่อย ๆ เช่น วงล้อ ควรเล่นต่อจนกว่าผู้เล่นจะสั่งหยุดเอง ส่วนเกมที่ใช้ชุดการ์ดแบบมีจำนวนจำกัดสามารถจบเมื่อการ์ดหมดได้ ต้องยืนยันพฤติกรรมที่แน่นอนแยกตามแต่ละเกม |
+| กลไกเกม | ให้ตัดสินใจค่า `gameType` ของแต่ละเกม และพิจารณาการขยาย Engine ที่จำเป็น หลังจากออกแบบเกมนั้นแล้ว |
+| กติกาเกม | Game Specification ของทุกเกมต้องระบุวิธีเริ่มเกม ลำดับขั้นตอนการเล่น การเปิดการ์ด วิธีดำเนินเกมต่อ เงื่อนไขจบเกม และกติกาพิเศษ |
+| ตัวจับเวลา | ยังไม่ได้ตัดสินใจ ให้กำหนดแยกตามแต่ละเกม |
+| การ์ดลับ / การส่งต่อโทรศัพท์ | ยังไม่ได้ตัดสินใจ ให้กำหนดแยกตามแต่ละเกม |
+| การข้ามการ์ด (Skip) | เจ้าของผลิตภัณฑ์ต้องการให้ไม่มีปุ่ม Skip โดยเฉพาะ แต่ให้การ์ดอธิบายกติกาของตัวเอง |
+| แนวทางบทลงโทษ | ต้องการโทนสนุก ตลก บทลงโทษเฉพาะเกม และเนื้อหาที่เกี่ยวข้องกับแอลกอฮอล์ ทั้งนี้ การบังคับดื่มเพื่อเป็นบทลงโทษยังไม่ถือเป็นข้อกำหนดที่อนุมัติให้พัฒนา โปรดดูขอบเขตในหัวข้อ 4 |
+| ภาษา | ใช้ภาษาไทยเท่านั้นใน Phase 6 เน้นสำนวนไทยที่เป็นธรรมชาติ เหมาะกับกลุ่มเพื่อนสนิท กลุ่มเพื่อน และคู่รัก โดยไม่ขยาย Schema เพื่อรองรับภาษาอังกฤษใน Phase นี้ |
+| โทนภาษา | เลือกผสม Casual, Funny, Creative, Competitive, Deep และ Adult ให้เหมาะกับเกมและชุดเนื้อหาแต่ละชุด เจ้าของผลิตภัณฑ์ต้องการให้ชุด Adult มีระดับความเข้มข้นสูง |
+| ลำดับการตรวจรับ | พัฒนาทีละเกม ตรวจสอบและอนุมัติตัวอย่างการ์ดก่อน จึงเริ่มจัดทำชุดการ์ดฉบับเต็ม |
 
-## 2. Decisions intentionally deferred
+## 2. เรื่องที่ตั้งใจเก็บไว้ตัดสินใจภายหลัง
 
-The following are open design decisions, not implementation blockers for documenting the phase plan, but they block writing production content for the affected game:
+หัวข้อต่อไปนี้ยังเป็นเรื่องที่ต้องออกแบบและตัดสินใจ ไม่ใช่สิ่งที่อนุญาตให้ผู้พัฒนาคาดเดาเอง แม้จะยังสามารถจัดทำแผนภาพรวมของ Phase ได้ แต่ต้องสรุปก่อนเริ่มเขียนเนื้อหาจริงของเกมที่เกี่ยวข้อง
 
-1. Exact list and order of games for Phase 6.
-2. Per-game eligibility across General 2, General 3+, and Adult 18+.
-3. Per-game pack structure and card quantities.
-4. Per-game `minPlayableCards` and whether the current single game-level minimum is sufficient.
-5. Per-game engine mechanics and whether the current single `gameType` field is enough.
-6. Per-game `deckExhaustion` behavior or any extension required for continuous-play games.
-7. Timer behavior and values.
-8. Secret-card and phone-handoff behavior.
-9. Exact Skip / `skipRule` / `penaltyText` semantics consistent with Section 4.
-10. Product Owner's response to the proposed acceptance checklist in the Phase 6 plan.
+1. รายชื่อเกมทั้งหมดและลำดับเกมที่จะทำใน Phase 6
+2. เกมแต่ละเกมรองรับโหมดทั่วไป 2 คน, โหมดทั่วไป 3 คนขึ้นไป และโหมดผู้ใหญ่ 18+ หรือไม่
+3. โครงสร้างชุดเนื้อหาและจำนวนการ์ดของแต่ละเกม
+4. ค่า `minPlayableCards` ของแต่ละเกม และค่าขั้นต่ำระดับเกมเพียงค่าเดียวที่มีอยู่ในปัจจุบันเพียงพอหรือไม่
+5. กลไกของแต่ละเกม และฟิลด์ `gameType` ซึ่งปัจจุบันกำหนดได้เพียงประเภทเดียวเพียงพอหรือไม่
+6. พฤติกรรม `deckExhaustion` ของแต่ละเกม หรือการขยายระบบที่จำเป็นสำหรับเกมที่เล่นต่อเนื่องได้
+7. รูปแบบและระยะเวลาของตัวจับเวลา
+8. รูปแบบการ์ดลับและการส่งต่อโทรศัพท์
+9. ความหมายและวิธีทำงานที่แน่นอนของ Skip / `skipRule` / `penaltyText` โดยต้องสอดคล้องกับข้อกำหนดในหัวข้อ 4
+10. คำตอบของเจ้าของผลิตภัณฑ์ต่อรายการตรวจรับที่เสนอไว้ในแผน Phase 6
 
-Do not create sample or production cards for undecided games until the relevant decisions are documented.
+ห้ามสร้างการ์ดตัวอย่างหรือการ์ด Production ของเกมที่ยังไม่ได้ข้อสรุป จนกว่าจะบันทึกการตัดสินใจที่เกี่ยวข้องเรียบร้อยแล้ว
 
-## 3. Content and schema constraints
+## 3. ข้อกำหนดด้านเนื้อหาและ Schema
 
-- Keep `cards-data.json` and `games-data.json` empty until a game's specification and sample content are explicitly approved.
-- Thai is the only authored content language in this phase. Existing `mobileText`, `tvText`, and `prompt` fields must contain clear Thai wording appropriate to each presentation surface.
-- Do not introduce `category` in the card schema in this phase.
-- Continue to use the current relationship + intensity filtering model, with the Adult relationship consolidation described in Section 1.
-- Keep TV filtering behavior: no Secret cards, no Phone Handoff cards, and no cards without non-empty `tvText`.
-- Do not add scores, player names, player IDs, voting records, or player history unless separately proposed and approved.
+- คงไฟล์ `cards-data.json` และ `games-data.json` ให้เป็น Array ว่างต่อไป จนกว่า Game Specification และตัวอย่างเนื้อหาของเกมนั้นจะได้รับการอนุมัติอย่างชัดเจน
+- ใช้ภาษาไทยเป็นภาษาเดียวสำหรับเนื้อหาที่จัดทำใน Phase นี้ ฟิลด์ `mobileText`, `tvText` และ `prompt` ที่มีอยู่เดิมต้องใช้ข้อความภาษาไทยที่ชัดเจนและเหมาะกับการแสดงผลของแต่ละรูปแบบอุปกรณ์
+- ไม่เพิ่มฟิลด์ `category` ใน Card Schema ใน Phase นี้
+- ใช้รูปแบบการกรองเนื้อหาด้วยความสัมพันธ์และระดับความแรงที่มีอยู่เดิม โดยรวมความสัมพันธ์ของโหมดผู้ใหญ่ตามที่ระบุไว้ในหัวข้อ 1
+- คงพฤติกรรมการกรองสำหรับ TV Mode ได้แก่ ไม่แสดงการ์ดลับ ไม่แสดงการ์ดที่ต้องส่งต่อโทรศัพท์ และไม่แสดงการ์ดที่ไม่มีข้อความ `tvText` ที่ไม่ว่าง
+- ไม่เพิ่มคะแนน รายชื่อผู้เล่น รหัสผู้เล่น ประวัติการโหวต หรือประวัติการเล่นของผู้เล่น เว้นแต่จะมีการเสนอและได้รับอนุมัติแยกต่างหาก
 
-## 4. Mandatory consent and alcohol-safety boundaries
+## 4. ข้อกำหนดบังคับด้านความยินยอมและความปลอดภัยเกี่ยวกับแอลกอฮอล์
 
-The Product Owner requested unrestricted content and described an Adult intensity that may include intimate and sexually themed prompts. Phase 6 can pursue a bold, adult-oriented tone for consenting adults, but the implementation cannot remove consent or safety safeguards.
+เจ้าของผลิตภัณฑ์ต้องการเนื้อหาที่มีอิสระในการสร้างสรรค์ และได้ยกตัวอย่างเนื้อหาระดับ Adult ที่อาจมีคำถามเกี่ยวกับความใกล้ชิดและเรื่องทางเพศ Phase 6 สามารถพัฒนาเนื้อหาสำหรับผู้ใหญ่ที่มีความชัดเจนและเข้มข้นสำหรับผู้ใหญ่ที่ยินยอมพร้อมใจกันได้ แต่การพัฒนาต้องไม่ตัดข้อกำหนดเรื่องความยินยอมหรือมาตรการความปลอดภัยออก
 
-The following are mandatory:
+ข้อกำหนดต่อไปนี้เป็นข้อบังคับ:
 
-- Adult/intimate activities must be limited to consenting adults and must be voluntary.
-- No card may require a participant to continue after they say no, withdraw consent, or stop. Do not write rules such as "ห้ามปฏิเสธ" or make refusal possible only through a penalty/Skip mechanic.
-- No forced, coerced, deceptive, or non-consensual sexual contact or exposure. Any intimate touch or activity must require affirmative agreement from everyone involved at the time.
-- Refusing or stopping an activity must not trigger alcohol consumption, humiliation, retaliation, a forced substitute act, or loss of control over one's body.
-- Alcohol-related prompts, where suitable, may only be voluntary and moderate. Do not make drinking mandatory, use drinking as the penalty for refusing a dare, prescribe rapid/excessive drinking, or pressure anyone to consume alcohol. A non-alcoholic alternative or simply moving on must remain available.
-- No dangerous drinking challenges, injury-risk activities, or activities that endanger others.
-- The absence of a dedicated Skip button does not remove a participant's ability to refuse, stop, or move on without punishment.
+- กิจกรรมที่เกี่ยวข้องกับความใกล้ชิดหรือเรื่องทางเพศต้องจำกัดอยู่ในกลุ่มผู้ใหญ่ที่ยินยอม และต้องเป็นไปโดยสมัครใจ
+- การ์ดทุกใบต้องไม่บังคับให้ผู้เล่นทำกิจกรรมต่อเมื่อผู้เล่นปฏิเสธ ถอนความยินยอม หรือขอหยุด ห้ามเขียนกติกาในลักษณะ "ห้ามปฏิเสธ" หรือกำหนดให้ผู้เล่นปฏิเสธได้เฉพาะเมื่อยอมรับบทลงโทษหรือกด Skip เท่านั้น
+- ห้ามมีกิจกรรมสัมผัสหรือเปิดเผยร่างกายทางเพศที่เกิดจากการบังคับ การกดดัน การหลอกลวง หรือปราศจากความยินยอม การสัมผัสหรือกิจกรรมใกล้ชิดทุกชนิดต้องได้รับความยินยอมอย่างชัดเจนจากทุกฝ่ายที่เกี่ยวข้องในขณะนั้น
+- การปฏิเสธหรือการขอหยุดกิจกรรมต้องไม่ทำให้ผู้เล่นต้องดื่มแอลกอฮอล์ ถูกทำให้อับอาย ถูกตอบโต้ ถูกบังคับให้ทำกิจกรรมอื่นแทน หรือสูญเสียสิทธิในการตัดสินใจเกี่ยวกับร่างกายของตนเอง
+- เนื้อหาที่เกี่ยวข้องกับแอลกอฮอล์ หากเหมาะสมกับเกม ต้องเป็นการดื่มโดยสมัครใจและอยู่ในระดับที่พอเหมาะ ห้ามบังคับดื่ม ห้ามใช้การดื่มเป็นบทลงโทษเมื่อปฏิเสธภารกิจ ห้ามกำหนดให้ดื่มรวดเร็วหรือดื่มในปริมาณมากเกินไป และห้ามกดดันให้ผู้เล่นดื่ม ต้องมีทางเลือกเป็นเครื่องดื่มไม่มีแอลกอฮอล์ หรือสามารถข้ามไปเล่นต่อได้
+- ห้ามมีภารกิจดื่มที่เป็นอันตราย กิจกรรมที่เสี่ยงต่อการบาดเจ็บ หรือกิจกรรมที่ทำให้ผู้อื่นตกอยู่ในอันตราย
+- แม้จะไม่มีปุ่ม Skip โดยเฉพาะ ก็ไม่ได้หมายความว่าผู้เล่นจะหมดสิทธิ์ปฏิเสธ หยุดกิจกรรม หรือข้ามไปเล่นต่อโดยไม่ถูกลงโทษ
 
-These constraints do not change the Product Owner's requested tone; they define the boundaries within which the content can be authored.
+ข้อกำหนดเหล่านี้ไม่ได้เปลี่ยนโทนเนื้อหาที่เจ้าของผลิตภัณฑ์ต้องการ แต่เป็นขอบเขตที่ต้องคำนึงถึงในการสร้างสรรค์และจัดทำเนื้อหา
 
-## 5. Proposed per-game delivery and approval workflow
+## 5. ขั้นตอนเสนอ พัฒนา และอนุมัติแยกตามแต่ละเกม
 
-Use this workflow for each game:
+ให้ใช้ขั้นตอนต่อไปนี้กับทุกเกม:
 
-1. Research the existing app and confirm the game's current engine compatibility.
-2. Present a Game Specification covering purpose, player/mode eligibility, rules, engine type, lifecycle, timer/device behavior, draw/exhaustion behavior, and opt-out handling.
-3. Present a Content Matrix with each approved relationship/intensity/player/device pack and its proposed quantity.
-4. Present representative Thai sample cards across the proposed packs.
-5. Wait for explicit Product Owner approval or requested revisions.
-6. Author the complete pack only after approval.
-7. Run editorial review, near-duplicate checks, contract validation, unit/integration tests, regression, CI and device UAT.
-8. Obtain explicit acceptance of that game before moving to the next game.
+1. ศึกษาระบบแอปพลิเคชันที่มีอยู่ และตรวจสอบว่าเกมนั้นรองรับกลไกของ Engine ปัจจุบันหรือไม่
+2. เสนอ Game Specification ซึ่งครอบคลุมวัตถุประสงค์ เกมรองรับผู้เล่นและโหมดใด กติกา ประเภท Engine วงจรการเล่น ตัวจับเวลาและพฤติกรรมบนอุปกรณ์ วิธีสุ่ม/การหมดชุดการ์ด และวิธีปฏิเสธหรือหยุดกิจกรรม
+3. เสนอ Content Matrix โดยระบุชุดการ์ดตามความสัมพันธ์ ระดับความแรง จำนวนผู้เล่น และอุปกรณ์ พร้อมจำนวนการ์ดที่เสนอ
+4. จัดทำตัวอย่างการ์ดภาษาไทยที่เป็นตัวแทนของชุดเนื้อหาที่เสนอ
+5. รอการอนุมัติอย่างชัดเจนจากเจ้าของผลิตภัณฑ์ หรือรับรายการที่ต้องแก้ไขก่อน
+6. จัดทำชุดการ์ดฉบับเต็มหลังจากได้รับอนุมัติแล้วเท่านั้น
+7. ตรวจทานภาษาและเนื้อหา ตรวจการ์ดที่ซ้ำหรือใกล้เคียงกัน ตรวจ Data Contract ทดสอบ Unit/Integration ทดสอบ Regression ตรวจ CI และทดสอบ UAT บนอุปกรณ์
+8. ขอการตรวจรับเกมนั้นอย่างชัดเจนก่อนเริ่มเกมถัดไป
 
-Phase 6 closes only after all selected games are individually accepted, integrated, and the Product Owner explicitly authorizes formal Phase 6 closure.
+Phase 6 จะปิดได้เมื่อเกมที่เลือกทั้งหมดได้รับการตรวจรับเป็นรายเกม นำมารวมเข้าระบบเรียบร้อย และเจ้าของผลิตภัณฑ์อนุมัติปิด Phase 6 อย่างเป็นทางการ
 
-## 6. Current status
+## 6. สถานะปัจจุบัน
 
-- Phase 6 planning branch created from the formally closed Phase 5 branch.
-- Phase 6 plan document created.
-- Product Owner decisions above recorded.
-- No source code, schema, game definitions, or production cards changed by this decision log.
-- No changes made to `main`; no PR, merge, or release tag created.
+- สร้าง Branch สำหรับวางแผน Phase 6 โดยแตกจาก Branch Phase 5 ที่ปิดอย่างเป็นทางการแล้ว
+- สร้างเอกสารแผน Phase 6 แล้ว
+- บันทึกข้อกำหนดและการตัดสินใจของเจ้าของผลิตภัณฑ์ตามที่ระบุไว้ข้างต้นแล้ว
+- การจัดทำบันทึกการตัดสินใจนี้ไม่มีการเปลี่ยนแปลง Source Code, Schema, รายการเกม หรือการ์ด Production
+- ไม่มีการเปลี่ยนแปลง `main` ไม่มีการสร้าง Pull Request ไม่มีการ Merge และไม่มีการสร้าง Release Tag
