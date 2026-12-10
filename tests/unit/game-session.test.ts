@@ -19,6 +19,7 @@ import {
 } from '../../src/domain/game-engine/deadline-clock';
 
 const selection: ContentSelection = { mode: 'general', players: 'two', device: 'mobile' };
+const voteSelection: ContentSelection = { mode: 'general', players: 'three-plus', device: 'mobile' };
 
 function createCard(cardId: string, overrides: Partial<GameCard> = {}): GameCard {
   return {
@@ -167,7 +168,7 @@ describe('Game Session State Machine', () => {
   });
 
   it('Vote เริ่ม Countdown 3 วินาทีอัตโนมัติเมื่อเปิดการ์ด', () => {
-    const setup = createGameSession(createVoteAvailability(), selection, () => 0);
+    const setup = createGameSession(createVoteAvailability(), voteSelection, () => 0);
     const started = startGameSession(setup, 10_000);
     expect(started.phase).toBe('vote-countdown');
     expect(started.deadlineAt).toBe(10_000 + VOTE_COUNTDOWN_DURATION_MS);
@@ -177,7 +178,7 @@ describe('Game Session State Machine', () => {
   });
 
   it('Vote แสดงผลหลัง Countdown หมดและรอ Manual Continue', () => {
-    const started = startGameSession(createGameSession(createVoteAvailability(), selection, () => 0), 20_000);
+    const started = startGameSession(createGameSession(createVoteAvailability(), voteSelection, () => 0), 20_000);
     const beforeDeadline = syncGameSessionTime(started, 22_999);
     expect(beforeDeadline.phase).toBe('vote-countdown');
     const result = syncGameSessionTime(started, 23_000);
@@ -231,7 +232,7 @@ describe('Game Session State Machine', () => {
   });
 
   it('Manual End ระหว่าง Vote/Timer ล้าง Deadline และยกเลิกสถานะจับเวลา', () => {
-    const vote = startGameSession(createGameSession(createVoteAvailability(), selection, () => 0), 1000);
+    const vote = startGameSession(createGameSession(createVoteAvailability(), voteSelection, () => 0), 1000);
     const endedVote = endGameSession(vote);
     expect(endedVote.phase).toBe('ended');
     expect(endedVote.deadlineAt).toBeNull();
