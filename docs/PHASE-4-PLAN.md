@@ -2,7 +2,7 @@
 
 **Branch:** `feature/phase-4-vote-challenge-mechanics`  
 **Base:** `feature/phase-3-core-game-engine`  
-**สถานะ:** Implementation และ CI ผ่าน; เจ้าของผลิตภัณฑ์รายงาน UAT ผ่านเมื่อ 10 ธันวาคม 2026 — รออนุมัติปิด Phase 4  
+**สถานะ:** ปิด Development Phase 4 อย่างเป็นทางการเมื่อ 10 ธันวาคม 2026 — Implementation, CI และ UAT ผ่าน และเจ้าของผลิตภัณฑ์อนุมัติปิด Phase แล้ว  
 **วันที่เริ่มวางแผน:** 10 ธันวาคม 2026  
 **อ้างอิงหลัก:** Development Plan v1.2 และ Product Specification v1.2
 
@@ -281,7 +281,8 @@ CI ต้องผ่านทุกขั้นตอนบน Branch งาน
 - [x] Mobile, Desktop และ TV Layout ผ่านการทดสอบ
 - [x] Production JSON ไม่มี Developer Preview Data
 - [x] CI ผ่านครบทุกขั้นตอน
-- [x] เจ้าของผลิตภัณฑ์ทดสอบ UAT ผ่านเมื่อ 10 ธันวาคม 2026 (ยังรอการอนุมัติปิด Phase 4)
+- [x] เจ้าของผลิตภัณฑ์ทดสอบ UAT ผ่านเมื่อ 10 ธันวาคม 2026
+- [x] เจ้าของผลิตภัณฑ์อนุมัติปิด Phase 4 เมื่อ 10 ธันวาคม 2026
 
 ---
 
@@ -292,11 +293,18 @@ CI ต้องผ่านทุกขั้นตอนบน Branch งาน
 - พัฒนาและทดสอบบน Branch Phase 4 เท่านั้น
 - หลังแต่ละชุดงานให้รัน CI และอัปเดต `docs/PHASE-4-STATUS.md`
 - ส่งคำสั่ง PowerShell สำหรับผู้ใช้ Pull Branch และรัน UAT ในเครื่องของตนเอง
-- ปิด Phase 4 เมื่อ CI ผ่าน, UAT ผ่าน และเจ้าของผลิตภัณฑ์อนุมัติเท่านั้น
-- ไม่สร้าง PR เพื่อ Merge เข้า `main` และไม่ Merge `main` จนกว่าจะได้รับอนุมัติแยกต่างหาก
+- [x] ปิด Phase 4 เมื่อ CI ผ่าน, UAT ผ่าน และเจ้าของผลิตภัณฑ์อนุมัติแล้ว เมื่อ 10 ธันวาคม 2026
+- ไม่มีการสร้าง PR หรือ Merge เข้า `main`; การ Merge ยังคงต้องได้รับอนุมัติแยกต่างหาก
 
-## 10. จุดเริ่มต้น Implementation
+## 10. การปิด Development Phase 4
 
-หลังเจ้าของผลิตภัณฑ์ตรวจและอนุมัติแผน ให้เริ่ม Workstream A ก่อน (Domain State Machine & Clock) จากนั้น Workstream B และ C แล้วจึงเชื่อม Developer Preview/Tests ใน Workstream D
+**สถานะ: ปิดอย่างเป็นทางการ — 10 ธันวาคม 2026**
 
-**หมายเหตุ:** เอกสารนี้เป็นแผนงานและเกณฑ์ตรวจรับเท่านั้น ยังไม่ได้เปลี่ยนโค้ดของ Game Engine หรือ Gameplay UI
+- Workstreams A–D ดำเนินการครบตามขอบเขตที่อนุมัติ
+- CI ล่าสุด GitHub Actions #44 ผ่านครบทุกขั้นตอน รวมถึง production build
+- เจ้าของผลิตภัณฑ์รายงาน UAT ผ่านเมื่อ 10 ธันวาคม 2026
+- เจ้าของผลิตภัณฑ์อนุมัติปิด Phase 4 เมื่อ 10 ธันวาคม 2026
+- Branch ส่งมอบ: `feature/phase-4-vote-challenge-mechanics`
+- ไม่มีการ Merge เข้า `main` หรือสร้าง PR ในขั้นตอนปิด Phase นี้
+
+Phase 4 เสร็จสมบูรณ์ตาม Scope และ Acceptance Criteria ในเอกสารนี้ การเริ่ม Phase ถัดไปให้จัดทำแผนและขออนุมัติแยกต่างหาก
