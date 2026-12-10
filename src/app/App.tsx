@@ -179,7 +179,11 @@ export function App() {
       if (event.key.startsWith('Arrow')) {
         const direction = event.key.slice(5).toLowerCase() as 'up' | 'down' | 'left' | 'right';
         if (!['up', 'down', 'left', 'right'].includes(direction)) return;
-        const focusable = Array.from(document.querySelectorAll<HTMLElement>(
+        const activeDialog = document.querySelector<HTMLElement>(
+          '[role="dialog"][aria-modal="true"], [role="alertdialog"][aria-modal="true"]',
+        );
+        const focusRoot: ParentNode = activeDialog ?? document;
+        const focusable = Array.from(focusRoot.querySelectorAll<HTMLElement>(
           'button:not(:disabled), a[href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])',
         )).filter((element) =>
           element.getClientRects().length > 0 &&
