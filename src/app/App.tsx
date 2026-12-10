@@ -365,7 +365,7 @@ export function App() {
     try {
       setGameSession(startGameSession(gameSession));
       setScreen('playing');
-      void playTap();
+      if (preferences.sfxEnabled) void sfxEngine.unlock();
       playHaptics('start-game');
     } catch (error) {
       devLog.warn('เริ่มเกมไม่สำเร็จ', { error });
@@ -392,8 +392,6 @@ export function App() {
         setScreen('ended');
         playPreparedSfx('celebrate');
         playHaptics('game-end');
-      } else {
-        void playTap();
       }
     } catch (error) {
       devLog.warn('เปิดการ์ดถัดไปไม่สำเร็จ', { error });
@@ -413,7 +411,7 @@ export function App() {
     try {
       setGameSession(restartGameSession(gameSession));
       setScreen('playing');
-      void playTap();
+      if (preferences.sfxEnabled) void sfxEngine.unlock();
       playHaptics('start-game');
     } catch (error) {
       devLog.warn('เริ่มเกมเดิมอีกครั้งไม่สำเร็จ', { error });
