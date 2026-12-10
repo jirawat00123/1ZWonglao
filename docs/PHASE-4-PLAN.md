@@ -2,7 +2,7 @@
 
 **Branch:** `feature/phase-4-vote-challenge-mechanics`  
 **Base:** `feature/phase-3-core-game-engine`  
-**สถานะ:** เตรียมแผนงานแล้ว — รอเจ้าของผลิตภัณฑ์ตรวจแผนก่อนเริ่ม implementation  
+**สถานะ:** เจ้าของผลิตภัณฑ์อนุมัติแผนแล้ว — Workstream A (Domain State Machine & Clock) เริ่มดำเนินการ  
 **วันที่เริ่มวางแผน:** 10 ธันวาคม 2026  
 **อ้างอิงหลัก:** Development Plan v1.2 และ Product Specification v1.2
 
