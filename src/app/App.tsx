@@ -6,7 +6,10 @@ import {
   savePreferences,
   type AppPreferences,
 } from '../services/preferences/preferences';
-import { sfxEngine } from '../services/audio/sfx-engine';
+import { sfxEngine, type SfxName } from '../services/audio/sfx-engine';
+import { hapticsAdapter, type HapticsEvent } from '../services/haptics/haptics-adapter';
+import { screenWakeLock } from '../services/wake-lock/screen-wake-lock';
+import { findDirectionalFocusIndex } from '../services/device/tv-navigation';
 import { devLog } from '../services/debug/dev-logger';
 import { loadContentBundle, ContentValidationError } from '../data/content-loader';
 import { getGameAvailability } from '../domain/content/content-filter';
@@ -137,13 +140,105 @@ export function App() {
   }, [screen, selectedMode, selectedPlayers, displayMode, catalogRequest]);
 
   useEffect(() => {
+    if (screen !== 'playing') {
+      void screenWakeLock.release();
+      return;
+    }
+
+    let active = true;
+    void screenWakeLock.request();
+    const onVisibilityChange = () => {
+      if (active && document.visibilityState === 'visible') {
+        void screenWakeLock.request();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+
+    return () => {
+      active = false;
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      void screenWakeLock.release();
+    };
+  }, [screen]);
+
+  useEffect(() => {
+    if (displayMode !== 'tv') return;
+
+    const isEditable = (element: HTMLElement | null): boolean => {
+      if (!element) return false;
+      const tag = element.tagName;
+      return element.isContentEditable ||
+        tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+    };
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+      const target = event.target instanceof HTMLElement ? event.target : null;
+      if (isEditable(target)) return;
+
+      if (event.key.startsWith('Arrow')) {
+        const direction = event.key.slice(5).toLowerCase() as 'up' | 'down' | 'left' | 'right';
+        if (!['up', 'down', 'left', 'right'].includes(direction)) return;
+        const focusable = Array.from(document.querySelectorAll<HTMLElement>(
+          'button:not(:disabled), a[href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])',
+        )).filter((element) =>
+          element.getClientRects().length > 0 &&
+          !element.closest('[aria-hidden="true"]') &&
+          !element.closest('[inert]'),
+        );
+        if (focusable.length === 0) return;
+
+        const currentIndex = focusable.indexOf(document.activeElement as HTMLElement);
+        let nextIndex: number | null;
+        if (currentIndex < 0) {
+          nextIndex = direction === 'right' || direction === 'down' ? 0 : focusable.length - 1;
+        } else {
+          const rectangles = focusable.map((element) => {
+            const rect = element.getBoundingClientRect();
+            return { left: rect.left, top: rect.top, width: rect.width, height: rect.height };
+          });
+          nextIndex = findDirectionalFocusIndex(currentIndex, rectangles, direction);
+        }
+        if (nextIndex !== null) {
+          focusable[nextIndex]?.focus();
+          event.preventDefault();
+        }
+        return;
+      }
+
+      if (['OK', 'Select', 'Accept'].includes(event.key)) {
+        const activeElement = document.activeElement;
+        if (activeElement instanceof HTMLElement && !isEditable(activeElement)) {
+          activeElement.click();
+          event.preventDefault();
+        }
+        return;
+      }
+
+      if (settingsOpen) return;
+      if (['Escape', 'Back', 'BrowserBack', 'GoBack'].includes(event.key)) {
+        if (screen === 'games') {
+          setScreen('home');
+          event.preventDefault();
+        } else if (screen === 'rules') {
+          chooseAnotherGame();
+          event.preventDefault();
+        }
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [displayMode, screen, settingsOpen]);
+
+  useEffect(() => {
     if (!settingsOpen) return;
 
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     settingsCloseRef.current?.focus();
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
+      if (['Escape', 'Back', 'BrowserBack', 'GoBack'].includes(event.key)) {
         setSettingsOpen(false);
         setSettingsFeedback(null);
         window.setTimeout(() => settingsTriggerRef.current?.focus(), 0);
@@ -172,10 +267,29 @@ export function App() {
     };
   }, [settingsOpen]);
 
-  async function playTap(): Promise<void> {
-    if (!preferences.sfxEnabled) return;
+  async function playSfxFromGesture(name: SfxName): Promise<boolean> {
+    if (!preferences.sfxEnabled) return false;
     const unlocked = await sfxEngine.unlock();
-    if (unlocked) sfxEngine.play('tap', preferences.sfxVolume);
+    if (!unlocked) return false;
+    sfxEngine.play(name, preferences.sfxVolume);
+    return true;
+  }
+
+  function playPreparedSfx(name: SfxName): void {
+    if (preferences.sfxEnabled) sfxEngine.play(name, preferences.sfxVolume);
+  }
+
+  function playHaptics(event: HapticsEvent, force = false): 'played' | 'unsupported' | 'disabled' {
+    const result = hapticsAdapter.play(event, force || preferences.hapticsEnabled);
+    if (result === 'unsupported' && !hapticsUnsupportedNotifiedRef.current) {
+      hapticsUnsupportedNotifiedRef.current = true;
+      setNotice('haptics-unavailable');
+    }
+    return result;
+  }
+
+  async function playTap(): Promise<void> {
+    await playSfxFromGesture('tap');
   }
 
   function updatePreference(next: AppPreferences): void {
@@ -188,6 +302,7 @@ export function App() {
     setSelectedMode(next.mode);
     setSelectedPlayers(next.players);
     void playTap();
+    playHaptics('select-mode');
   }
 
   function choosePlayers(group: PlayerGroup): void {
@@ -217,6 +332,7 @@ export function App() {
       setIsDevPreview(devPreview);
       setScreen('rules');
       void playTap();
+      playHaptics('select-game');
     } catch (error) {
       devLog.warn('เริ่มเตรียมเกมไม่สำเร็จ', { error, gameId: availability.game.gameId });
     }
@@ -238,6 +354,7 @@ export function App() {
       setGameSession(startGameSession(gameSession));
       setScreen('playing');
       void playTap();
+      playHaptics('start-game');
     } catch (error) {
       devLog.warn('เริ่มเกมไม่สำเร็จ', { error });
     }
@@ -247,7 +364,8 @@ export function App() {
     if (!gameSession) return;
     try {
       setGameSession(startChallengeTimer(gameSession));
-      void playTap();
+      void playSfxFromGesture('start');
+      playHaptics('start-timer');
     } catch (error) {
       devLog.warn('เริ่มจับเวลา Challenge ไม่สำเร็จ', { error });
     }
@@ -258,8 +376,13 @@ export function App() {
     try {
       const next = advanceGameSession(gameSession);
       setGameSession(next);
-      if (next.phase === 'ended') setScreen('ended');
-      void playTap();
+      if (next.phase === 'ended') {
+        setScreen('ended');
+        playPreparedSfx('celebrate');
+        playHaptics('game-end');
+      } else {
+        void playTap();
+      }
     } catch (error) {
       devLog.warn('เปิดการ์ดถัดไปไม่สำเร็จ', { error });
     }
@@ -269,7 +392,8 @@ export function App() {
     if (!gameSession) return;
     setGameSession(endGameSession(gameSession));
     setScreen('ended');
-    void playTap();
+    playPreparedSfx('celebrate');
+    playHaptics('game-end');
   }
 
   function replayCurrentGame(): void {
@@ -278,6 +402,7 @@ export function App() {
       setGameSession(restartGameSession(gameSession));
       setScreen('playing');
       void playTap();
+      playHaptics('start-game');
     } catch (error) {
       devLog.warn('เริ่มเกมเดิมอีกครั้งไม่สำเร็จ', { error });
     }
@@ -307,13 +432,11 @@ export function App() {
   }
 
   function testHaptics(): void {
-    if (typeof navigator === 'undefined' || typeof navigator.vibrate !== 'function') {
-      setSettingsFeedback('haptics-unavailable');
-      devLog.warn('อุปกรณ์หรือเบราว์เซอร์นี้ไม่รองรับการสั่นผ่าน Vibration API');
-      return;
+    const result = playHaptics('vote-result', true);
+    setSettingsFeedback(result === 'played' ? 'haptics-ok' : 'haptics-unavailable');
+    if (result === 'unsupported') {
+      devLog.warn('อุปกรณ์หรือเบราว์เซอร์นี้ไม่รองรับ Haptics: เกมยังเล่นต่อได้ตามปกติ');
     }
-    const worked = navigator.vibrate([70, 45, 70]);
-    setSettingsFeedback(worked ? 'haptics-ok' : 'haptics-unavailable');
   }
 
   function resetPreferences(): void {
