@@ -83,7 +83,7 @@ Before sample authoring for any selected game, approve all of the following:
 - Applicable relationship and intensity packs.
 - Exact `gameType` and whether a custom UI / engine extension is required.
 - Game start, prompt reveal, player action, continue, manual end, restart, and exhaustion flow.
-- `deckExhaustion`: `end` or `reshuffle`.
+- deckExhaustion: end or reshuffle (Exception: Not applicable to Random Wheel, as wheel slices do not exhaust).
 - Timer behavior, values, and whether timer start is automatic or manual.
 - Secret card / phone handoff / TV behavior.
 - Required card copy: `mobileText`, optional `tvText`, `prompt`, `skipRule`, and `penaltyText`.
