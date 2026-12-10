@@ -50,12 +50,6 @@ function SecretCardContent({ instruction, prompt }: SecretCardContentProps) {
 
   return (
     <div className="secret-reveal-area">
-      {revealed ? (
-        <div className="secret-revealed-content" aria-live="polite">
-          <p className="game-card-instruction">{instruction}</p>
-          <p className="game-card-prompt">{prompt}</p>
-        </div>
-      ) : <p className="secret-hidden-message">เนื้อหานี้ถูกซ่อนไว้</p>}
       <button
         className="secret-reveal-button"
         type="button"
@@ -66,12 +60,23 @@ function SecretCardContent({ instruction, prompt }: SecretCardContentProps) {
         onPointerLeave={() => setRevealed(false)}
         onPointerCancel={() => setRevealed(false)}
         onLostPointerCapture={() => setRevealed(false)}
+        onMouseDown={(event) => {
+          if (event.button === 0) setRevealed(true);
+        }}
+        onMouseUp={() => setRevealed(false)}
+        onMouseLeave={() => setRevealed(false)}
         onKeyDown={revealOnKeyDown}
         onKeyUp={() => setRevealed(false)}
         onBlur={() => setRevealed(false)}
       >
         {revealed ? 'กำลังเปิดโจทย์ลับ · ปล่อยเพื่อซ่อน' : 'กดค้างเพื่อแอบดูโจทย์ลับ'}
       </button>
+      {revealed ? (
+        <div className="secret-revealed-content" aria-live="polite">
+          <p className="game-card-instruction">{instruction}</p>
+          <p className="game-card-prompt">{prompt}</p>
+        </div>
+      ) : <p className="secret-hidden-message">เนื้อหานี้ถูกซ่อนไว้</p>}
     </div>
   );
 }

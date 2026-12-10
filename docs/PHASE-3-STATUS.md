@@ -64,6 +64,7 @@ Vote และ Challenge คงเป็นงาน Phase 4 ตาม Developme
 - [x] รองรับจบเกมเองพร้อม Confirmation
 - [x] รองรับเล่นเกมเดิมอีกครั้งและนำทางไปเกมอื่น/หน้าแรก
 - [x] Secret Card ไม่แสดงเนื้อหาใน DOM ก่อนกดค้าง และซ่อนเมื่อปล่อย/ยกเลิก/เสียโฟกัส/ซ่อนแท็บ
+- [x] ปรับตำแหน่งปุ่มกดค้างให้คงที่ขณะเปิดเนื้อหา และรองรับ Mouse Events บน Desktop เพิ่มจาก Pointer Events
 - [x] Engine ป้องกัน TV Session จาก Secret, Phone Handoff และการ์ดที่ไม่มี tvText
 - [x] เกม Vote/Challenge ไม่เริ่มใน Phase 3 และแสดงว่ารอ Phase 4
 - [x] Developer Preview ใช้ข้อมูลจำลองเท่านั้น และไม่แก้ Production JSON
