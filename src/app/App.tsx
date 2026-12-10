@@ -232,8 +232,8 @@ export function App() {
         }
         if (nextIndex !== null) {
           focusable[nextIndex]?.focus();
-          event.preventDefault();
         }
+        event.preventDefault();
         return;
       }
 
