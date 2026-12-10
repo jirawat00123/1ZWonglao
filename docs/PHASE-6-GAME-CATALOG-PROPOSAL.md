@@ -29,11 +29,14 @@ The suggested first wave is five distinct game entries. Splitting Truth and Dare
 
 ## 2. Important compatibility notes before implementation
 
-### 2.1 Wheel is more than reshuffling a deck
+### 2.1 Wheel is more than reshuffling a deck (Confirmed Architecture)
 
-The current Engine supports `deckExhaustion: "reshuffle"`, which reshuffles a finite card set into another cycle and avoids an immediate same-card repeat when there is more than one card. It does not itself render a spinning wheel.
-
-If the Product Owner wants an actual animated wheel, Phase 6 needs a dedicated Wheel UI / selection interaction. The owner must approve whether the wheel visually spins to select a task, or whether the product only needs a random draw with a wheel-like presentation. Do not claim the existing deck reshuffle is already a wheel mechanic.
+The current Engine supports deckExhaustion: "reshuffle", which reshuffles a finite card set into another cycle and avoids an immediate same-card repeat when there is more than one card. However, this deck logic alone does not render or drive a spinning wheel.
+Per the confirmed product direction in PHASE-6-RANDOM-WHEEL-SPEC.md, Phase 6 will implement a real animated spinning wheel rather than a standard random card draw disguised with cosmetic animations. Therefore, the implementation must follow a two-step selection flow and dedicated UI architecture:
+• True Animated Wheel: Render a genuine spinning wheel that visually decelerates and lands on a specific segment.
+• Step 1 — Spin to Select Category: The wheel spin determines which of the 8 categories is selected for the current turn.
+• Step 2 — Draw Card from Selected Category: Once the wheel stops, the Engine draws a non-repeating card from the card pool mapped to that specific category.
+• Dedicated Wheel UI: Phase 6 requires building a dedicated Wheel UI and spin-interaction layer separate from the existing card-deck Engine.
 
 ### 2.2 Truth and Dare are separate proposed catalog entries
 
