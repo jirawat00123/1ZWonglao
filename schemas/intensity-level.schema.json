@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://1zwonglao.local/schemas/intensity-level.schema.json",
+  "title": "1ZWonglao Intensity Levels",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["ระดับความแรง"],
+  "properties": {
+    "ระดับความแรง": {
+      "type": "array",
+      "minItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["ระดับ", "ชื่อ", "คำอธิบาย"],
+        "properties": {
+          "ระดับ": { "type": "integer", "minimum": 1, "maximum": 4 },
+          "ชื่อ": { "type": "string", "minLength": 1 },
+          "คำอธิบาย": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,76 @@
+# Development Phase 2 — Content System & Validation
+
+**Branch:** `feature/phase-2-content-system-validation`  
+**Base:** `feature/phase-1-responsive-app-shell-rev1`  
+**สถานะ:** อยู่ระหว่างพัฒนา — ยังไม่ใช่ผลตรวจรับจากเจ้าของผลิตภัณฑ์
+
+## เป้าหมาย
+
+ทำให้แอปอ่านคลังเกมจากไฟล์ JSON ตรวจสอบความถูกต้องของข้อมูล และคัดกรองเกม/การ์ดตามโหมด ความสัมพันธ์ ระดับความแรง จำนวนผู้เล่น และอุปกรณ์ ก่อนเข้าสู่ Core Game Engine ใน Phase 3
+
+## ขอบเขตที่ทำใน Phase 2
+
+- JSON Schema สำหรับการ์ด เกม โหมด และระดับความแรง
+- Content Loader อ่าน JSON ทั้ง 4 ชุดจาก `public/content/`
+- Content Validator ตรวจชนิดข้อมูล ฟิลด์จำเป็น รหัสซ้ำ และการอ้างอิงระหว่างเกมกับการ์ด
+- Domain Filter ใช้ความสัมพันธ์และระดับความแรงเป็นคู่ตาม `game-modes.json`
+- กรองกลุ่ม 2 คน และกลุ่ม 3 คนขึ้นไปตามข้อกำหนด Product Specification v1.2
+- กรอง TV Mode โดยตัดการ์ดลับ การ์ดส่งมือถือ และการ์ดที่ไม่มี `tvText` ที่ไม่ว่าง
+- คำนวณจำนวนการ์ดหลังกรองทุกเงื่อนไขและเปรียบเทียบกับ `minPlayableCards`
+- หน้าเลือกเกมแสดงจำนวนการ์ดและสถานะพร้อม/ไม่พร้อมตามผลการกรอง
+- ตรวจข้อมูลก่อน Production Build ด้วย `npm run validate:content`
+
+## Data Contract
+
+### การ์ด
+
+รองรับฟิลด์ใน Product Specification v1.2 และเพิ่ม `gameId` เป็นรหัสเชื่อมการ์ดกับรายการเกม เนื่องจาก `gameType` ใช้ระบุกลไก (ผลัดกันเล่น/โหวต/ภารกิจ) ไม่ใช่รหัสเกมรายตัว
+
+- `gameType`: `ผลัดกันเล่น`, `โหวต`, `ภารกิจ`
+- `relationships`: Tag ความสัมพันธ์อย่างน้อยหนึ่งรายการ ต้องมีอยู่ในเงื่อนไขโหมด
+- `intensityLevel`: จำนวนเต็ม 1–4 ที่มีอยู่ในไฟล์ระดับความแรง
+- `minPlayers`: จำนวนเต็มตั้งแต่ 2 ขึ้นไป
+- `maxPlayers`: จำนวนเต็มหรือ `null`; เมื่อ `null` หมายถึงไม่มีเพดาน
+- `hasTimer: true` ต้องมี `timerSeconds` เป็นจำนวนเต็มอย่างน้อย 1; เมื่อ false ต้องเป็น `null`
+- `mobileText` ต้องไม่ว่าง; `tvText` เป็น Optional และการ์ดที่ไม่มีข้อความ TV จะไม่ผ่านตัวกรอง TV
+- การ์ดที่เข้าเงื่อนไขโหมด 18+ ต้องมี `minPlayers: 2` และ `maxPlayers: 2`
+
+### เกม
+
+- `gameId`: รหัสเกมไม่ซ้ำและใช้เชื่อมกับการ์ด
+- `name`, `description`: ข้อมูลที่แสดงหน้าเลือกเกม
+- `gameType`: กลไกหลักของเกม
+- `minPlayableCards`: จำนวนการ์ดขั้นต่ำที่ต้องเหลือหลังกรองตามการเลือกและอุปกรณ์
+
+### คลังข้อมูลว่าง
+
+`cards-data.json` และ `games-data.json` ยังคงเป็น Array ว่างได้ระหว่างเตรียม Content Pack จึงไม่ถือว่า JSON ผิด แต่ระบบจะแสดงว่าไม่มีเกมพร้อมเล่นตามจริง ไม่สร้างเกมหรือการ์ดตัวอย่างใน Production Data
+
+ไฟล์ตัวอย่างสำหรับทดสอบอยู่ที่ `tests/fixtures/content-valid.example.json` เท่านั้น และระบุชัดว่าไม่ใช่เนื้อหาจริงที่อนุมัติแล้ว
+
+## เกณฑ์ตรวจรับ
+
+- [ ] JSON Schema ทั้งสี่ไฟล์ถูกต้องและสอดคล้อง Data Contract
+- [ ] Content Loader โหลดไฟล์ทั้งสี่ชุดและแจ้งข้อผิดพลาดการอ่าน/JSON
+- [ ] Content Validator ตรวจฟิลด์และความสัมพันธ์ระหว่างข้อมูล
+- [ ] General และ Adult ใช้คู่ Relationship + Intensity ตามไฟล์โหมด
+- [ ] Adult จำกัด 2 คนทั้งในตัวตรวจข้อมูลและตัวกรอง
+- [ ] กลุ่ม 3+ ใช้ `minPlayers <= 3` และ `maxPlayers === null`
+- [ ] TV ตัด Secret, Phone Handoff และการ์ดที่ไม่มี `tvText`
+- [ ] จำนวนการ์ดนับหลังกรองครบทุกเงื่อนไขก่อนเทียบ `minPlayableCards`
+- [ ] เกมที่การ์ดไม่ถึงขั้นต่ำแสดงสถานะไม่พร้อมและไม่เริ่มเล่น
+- [ ] Unit Tests ครอบคลุมตัวกรองและ Validation
+- [ ] `npm run validate:content`, `npm run lint`, `npm run typecheck`, `npm run test`, `npm run build` ผ่านบน Node.js 26.x
+- [ ] เจ้าของผลิตภัณฑ์ทดสอบหน้าเลือกเกมและอนุมัติก่อนปิดเฟส
+
+## ข้อจำกัดที่ตั้งใจคงไว้
+
+- ไม่เพิ่มเกมจริงหรือการ์ดจริงโดยไม่มี Content Pack ที่เจ้าของตรวจและอนุมัติ
+- ไม่ทำ Shuffle Bag, State Machine, Turn Flow, Secret Card Reveal หรือ Gameplay ใน Phase 2 (เป็น Phase 3)
+- ไม่ทำ Vote Countdown หรือ Challenge Timer ใน Phase 2 (เป็น Phase 4)
+- ไม่เพิ่ม Backend, Database, Account, Player Names หรือ Player IDs
+- ไม่บันทึกผู้เล่น คะแนน หรือประวัติการเล่น
+
+## ผลตรวจในสภาพแวดล้อมจัดทำไฟล์
+
+จะบันทึกเฉพาะคำสั่งที่รันจริงและผลลัพธ์ที่ตรวจยืนยันได้ ห้ามระบุว่า Typecheck/Lint/Vitest/Build ผ่านหากไม่ได้รันครบด้วย Runtime ที่กำหนด Node.js 26.x

@@ -1,0 +1,32 @@
+{
+  "note": "TEST FIXTURE ONLY — not a production game or approved content pack",
+  "games": [
+    {
+      "gameId": "EXAMPLE-VOTE",
+      "name": "เกมตัวอย่างสำหรับทดสอบ",
+      "description": "ข้อมูลจำลองสำหรับทดสอบ Content Loader และ Filtering เท่านั้น",
+      "gameType": "โหวต",
+      "minPlayableCards": 1
+    }
+  ],
+  "cards": [
+    {
+      "cardId": "EXAMPLE-CARD-001",
+      "gameId": "EXAMPLE-VOTE",
+      "gameType": "โหวต",
+      "relationships": ["เพื่อนซี้"],
+      "intensityLevel": 1,
+      "minPlayers": 3,
+      "maxPlayers": null,
+      "isSecret": false,
+      "requiresPhoneHandoff": false,
+      "mobileText": "ข้อความทดสอบบนมือถือ",
+      "tvText": "ข้อความทดสอบบนจอใหญ่",
+      "prompt": "ข้อความนี้เป็นข้อมูลทดสอบ ไม่ใช่การ์ดจริง",
+      "hasTimer": false,
+      "timerSeconds": null,
+      "skipRule": "ตามกติกาที่กำหนดใน Fixture",
+      "penaltyText": "ไม่มีบทลงโทษใน Fixture"
+    }
+  ]
+}

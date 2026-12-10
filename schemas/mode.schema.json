@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://1zwonglao.local/schemas/mode.schema.json",
+  "title": "1ZWonglao Mode Configuration",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["โหมด"],
+  "properties": {
+    "โหมด": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["รหัส", "ชื่อ", "จำนวนผู้เล่น", "เงื่อนไข"],
+        "properties": {
+          "รหัส": { "enum": ["general", "adult"] },
+          "ชื่อ": { "type": "string", "minLength": 1 },
+          "จำนวนผู้เล่น": {
+            "type": "object",
+            "required": ["minPlayers", "maxPlayers", "กลุ่มที่เลือกได้"],
+            "properties": {
+              "minPlayers": { "type": "integer", "minimum": 2 },
+              "maxPlayers": { "type": ["integer", "null"], "minimum": 2 },
+              "กลุ่มที่เลือกได้": { "type": "array", "items": { "type": "string" } }
+            }
+          },
+          "เงื่อนไข": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["ความสัมพันธ์", "ระดับความแรง"],
+              "properties": {
+                "ความสัมพันธ์": { "type": "string", "minLength": 1 },
+                "ระดับความแรง": { "type": "array", "minItems": 1, "items": { "type": "integer", "minimum": 1, "maximum": 4 } }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

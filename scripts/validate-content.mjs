@@ -1,50 +1,46 @@
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
+import { validateContentBundle } from '../src/domain/content/validation-core.mjs';
 
-const files = ['cards-data.json', 'games-data.json', 'game-modes.json', 'intensity-levels.json'];
-const parsedFiles = new Map();
-let hasError = false;
+const files = {
+  cards: 'cards-data.json',
+  games: 'games-data.json',
+  modes: 'game-modes.json',
+  intensityLevels: 'intensity-levels.json',
+};
+const bundle = {};
+let failed = false;
 
-for (const fileName of files) {
-  const filePath = resolve('public/content', fileName);
+for (const [key, fileName] of Object.entries(files)) {
   try {
-    const raw = await readFile(filePath, 'utf8');
-    const parsed = JSON.parse(raw);
-    parsedFiles.set(fileName, parsed);
-    console.info(`[1ZWonglao] [ผ่าน] อ่าน ${fileName} ได้ รูปแบบ JSON ถูกต้อง`);
+    const raw = await readFile(resolve('public/content', fileName), 'utf8');
+    bundle[key] = JSON.parse(raw);
+    console.info('[1ZWonglao] [ผ่าน] อ่าน ' + fileName + ' ได้ รูปแบบ JSON ถูกต้อง');
   } catch (error) {
-    hasError = true;
-    if (error instanceof SyntaxError) {
-      console.error(`[1ZWonglao] [ข้อผิดพลาด] ${fileName} มีรูปแบบ JSON ไม่ถูกต้อง`, error.message);
-    } else {
-      console.error(`[1ZWonglao] [ข้อผิดพลาด] อ่านไฟล์ ${fileName} ไม่สำเร็จ`, error);
-    }
+    failed = true;
+    const message = error instanceof Error ? error.message : String(error);
+    console.error('[1ZWonglao] [ข้อผิดพลาด] อ่าน ' + fileName + ' ไม่สำเร็จ: ' + message);
   }
 }
 
-const modeFile = parsedFiles.get('game-modes.json');
-if (modeFile) {
-  const modes = Array.isArray(modeFile['โหมด']) ? modeFile['โหมด'] : [];
-  const adultMode = modes.find((mode) => mode?.['รหัส'] === 'adult');
-  const adultPlayers = adultMode?.['จำนวนผู้เล่น'];
-
-  if (!adultMode) {
-    hasError = true;
-    console.error('[1ZWonglao] [ข้อผิดพลาด] game-modes.json ต้องมีโหมด adult');
-  } else if (adultPlayers?.minPlayers !== 2 || adultPlayers?.maxPlayers !== 2) {
-    hasError = true;
-    console.error('[1ZWonglao] [ข้อผิดพลาด] โหมด 18+ ต้องกำหนด minPlayers และ maxPlayers เป็น 2 เท่านั้น');
-  } else if (JSON.stringify(adultPlayers?.['กลุ่มที่เลือกได้']) !== JSON.stringify(['2 คน'])) {
-    hasError = true;
-    console.error('[1ZWonglao] [ข้อผิดพลาด] โหมด 18+ ต้องเปิดให้เลือกได้เฉพาะ 2 คน');
-  } else {
-    console.info('[1ZWonglao] [ผ่าน] เงื่อนไขโหมด 18+ จำกัดผู้เล่นไว้ที่ 2 คน');
+if (!failed) {
+  const issues = validateContentBundle(bundle);
+  for (const item of issues) {
+    console.error('[1ZWonglao] [ข้อผิดพลาด] ' + item.path + ': ' + item.message);
   }
+  failed = issues.length > 0;
 }
 
-if (hasError) {
-  console.error('[1ZWonglao] [สรุป] ตรวจไฟล์เนื้อหาไม่ผ่าน กรุณาแก้ไขไฟล์ที่แจ้งก่อนเริ่มเกม');
+if (!failed && bundle.games.length === 0) {
+  console.info('[1ZWonglao] [ข้อมูล] ยังไม่มีเกมใน games-data.json — คลังเกมว่างตามสถานะการจัดทำ Content Pack');
+}
+if (!failed && bundle.cards.length === 0) {
+  console.info('[1ZWonglao] [ข้อมูล] ยังไม่มีการ์ดใน cards-data.json — ยังไม่มีการ์ดพร้อมเล่น');
+}
+
+if (failed) {
+  console.error('[1ZWonglao] [สรุป] ตรวจไฟล์เนื้อหาไม่ผ่าน กรุณาแก้ไขรายการที่แจ้งก่อน Build/Release');
   process.exitCode = 1;
 } else {
-  console.info('[1ZWonglao] [สรุป] ไฟล์เนื้อหาและเงื่อนไขโหมดผ่านการตรวจเบื้องต้น');
+  console.info('[1ZWonglao] [สรุป] โครงสร้างและความสัมพันธ์ของไฟล์เนื้อหาผ่านการตรวจ');
 }
