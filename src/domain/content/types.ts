@@ -18,7 +18,7 @@ export interface GameCard {
   prompt: string;
   hasTimer: boolean;
   timerSeconds: number | null;
-  skipRule: string;
+  skip: string;
   penaltyText: string;
 }
 
