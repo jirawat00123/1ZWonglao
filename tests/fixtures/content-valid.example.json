@@ -25,7 +25,7 @@
       "prompt": "ข้อความนี้เป็นข้อมูลทดสอบ ไม่ใช่การ์ดจริง",
       "hasTimer": false,
       "timerSeconds": null,
-      "skipRule": "ตามกติกาที่กำหนดใน Fixture",
+      "skip": "ตามกติกาที่กำหนดใน Fixture",
       "penaltyText": "ไม่มีบทลงโทษใน Fixture"
     }
   ]
