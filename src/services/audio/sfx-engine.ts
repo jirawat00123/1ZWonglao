@@ -48,7 +48,7 @@ export class SfxEngine {
 
   play(name: SfxName, volume = 0.65): void {
     const context = this.context;
-    if (!context || context.state !== 'running') return;
+    if (context?.state !== 'running') return;
 
     const safeVolume = Math.max(0, Math.min(1, volume));
     if (safeVolume === 0) return;
