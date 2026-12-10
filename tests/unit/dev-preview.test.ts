@@ -51,7 +51,7 @@ describe('Phase 4 Developer Preview data', () => {
   it('สร้าง Challenge Timer ที่มีเวลาคงที่มาจากการ์ดแต่ละใบ', () => {
     const availability = buildDevPreviewAvailability(bundle, selection, 'challenge-timer');
     expect(availability.game.gameType).toBe('ภารกิจ');
-    expect(availability.cards.map((card) => card.timerSeconds).sort()).toEqual([5, 10]);
+    expect(availability.cards.map((card) => card.timerSeconds).sort((a, b) => (a ?? 0) - (b ?? 0))).toEqual([5, 10]);
     expect(availability.cards.every((card) => card.hasTimer)).toBe(true);
   });
 
