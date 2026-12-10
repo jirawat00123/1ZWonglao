@@ -1,8 +1,14 @@
 $ErrorActionPreference = 'Stop'
 
-$root = (Get-Location).Path
-$gitRoot = (& git -C $root rev-parse --show-toplevel 2>$null).Trim()
-if (-not $gitRoot -or $gitRoot -ne $root) {
+$currentRoot = [IO.Path]::GetFullPath((Get-Location).Path)
+$gitRootOutput = & git -C $currentRoot rev-parse --show-toplevel 2>$null
+if ($LASTEXITCODE -ne 0 -or -not $gitRootOutput) {
+    throw 'ไม่พบ Git repository กรุณารันสคริปต์นี้จากโฟลเดอร์หลักของ repository'
+}
+
+$root = [IO.Path]::GetFullPath(($gitRootOutput | Select-Object -First 1).Trim())
+if ($root.TrimEnd([IO.Path]::DirectorySeparatorChar, [IO.Path]::AltDirectorySeparatorChar) -ne
+    $currentRoot.TrimEnd([IO.Path]::DirectorySeparatorChar, [IO.Path]::AltDirectorySeparatorChar)) {
     throw 'กรุณารันสคริปต์นี้จากโฟลเดอร์หลักของ Git repository'
 }
 
