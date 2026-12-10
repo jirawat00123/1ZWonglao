@@ -79,3 +79,7 @@
   .mechanic-status-panel{min-height:130px}
   .playing-card--tv+.mechanic-status-panel strong{font-size:clamp(3.5rem,6vw,5.5rem)}
 }
+
+.dev-preview-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.dev-preview-actions .dev-preview-button{min-height:54px}
+@media(max-width:600px){.dev-preview-actions{grid-template-columns:1fr}}
