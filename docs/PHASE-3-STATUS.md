@@ -67,7 +67,7 @@ Vote และ Challenge คงเป็นงาน Phase 4 ตาม Developme
 - [x] Engine ป้องกัน TV Session จาก Secret, Phone Handoff และการ์ดที่ไม่มี tvText
 - [x] เกม Vote/Challenge ไม่เริ่มใน Phase 3 และแสดงว่ารอ Phase 4
 - [x] Developer Preview ใช้ข้อมูลจำลองเท่านั้น และไม่แก้ Production JSON
-- [ ] CI: lint, typecheck, unit tests, content validation และ production build
+- [x] CI: lint, typecheck, unit tests, content validation และ production build — ผ่านครบบน Node.js 26.13.1
 - [ ] เจ้าของผลิตภัณฑ์ทดสอบ UAT บน Browser/มือถือ/TV Layout และอนุมัติก่อนปิดเฟส
 
 ## แผนทดสอบ UAT
@@ -84,9 +84,19 @@ Vote และ Challenge คงเป็นงาน Phase 4 ตาม Developme
 10. ตรวจกลับหน้าเลือกเกมและหน้าแรก
 11. ตรวจว่า Production Data ยังเป็น Array ว่างและไม่มีข้อมูลจำลองหลุดเข้า `public/content/`
 
-## ผลตรวจ CI
+## ผลตรวจ CI — 10 ธันวาคม 2026
 
-รอ GitHub Actions ของ Branch นี้ หลังเริ่มงานและบันทึกโค้ด
+**ผลรวม: ผ่านทั้งหมด** บน Node.js 26.13.1 (GitHub-hosted runner)
+
+- `npm run lint`: ผ่าน
+- `npm run typecheck`: ผ่าน
+- `npm run test`: ผ่าน
+- `npm run validate:content`: ผ่าน
+- `npm run build`: ผ่าน
+
+Run: [GitHub Actions #18](https://github.com/jirawat00123/1ZWonglao/actions/runs/48465738046)
+
+**สถานะถัดไป:** ส่งให้เจ้าของผลิตภัณฑ์ทดสอบ UAT บนเครื่องจริง ก่อนปิด Phase 3
 
 ## ข้อจำกัดที่ทราบ
 
