@@ -414,12 +414,11 @@ export function App() {
     }
   }
 
-  function chooseAnotherGame(): void {
+  const chooseAnotherGame = useCallback((): void => {
     setGameSession(null);
     setIsDevPreview(false);
     setScreen('games');
-    void playTap();
-  }
+  }, []);
 
   function closeSettings(): void {
     setSettingsOpen(false);
