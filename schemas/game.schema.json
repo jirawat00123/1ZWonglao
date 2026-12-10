@@ -4,12 +4,45 @@
   "title": "1ZWonglao Game Definition",
   "type": "object",
   "additionalProperties": false,
-  "required": ["gameId", "name", "description", "gameType", "minPlayableCards"],
+  "required": [
+    "gameId",
+    "name",
+    "description",
+    "gameType",
+    "minPlayableCards"
+  ],
   "properties": {
-    "gameId": { "type": "string", "minLength": 1 },
-    "name": { "type": "string", "minLength": 1 },
-    "description": { "type": "string", "minLength": 1 },
-    "gameType": { "enum": ["ผลัดกันเล่น", "โหวต", "ภารกิจ"] },
-    "minPlayableCards": { "type": "integer", "minimum": 1 }
+    "gameId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1
+    },
+    "gameType": {
+      "enum": [
+        "ผลัดกันเล่น",
+        "โหวต",
+        "ภารกิจ"
+      ]
+    },
+    "minPlayableCards": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "deckExhaustion": {
+      "type": "string",
+      "enum": [
+        "end",
+        "reshuffle"
+      ],
+      "default": "end",
+      "description": "Behavior after every playable card has been used in the current deck cycle."
+    }
   }
 }

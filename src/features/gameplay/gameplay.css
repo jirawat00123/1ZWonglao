@@ -1,0 +1,55 @@
+.gameplay-screen{display:flex;width:min(100%,920px);min-height:min(72dvh,760px);flex-direction:column;gap:18px;margin:0 auto;padding:10px 0 28px}
+.gameplay-heading{text-align:center}
+.gameplay-heading h1,.game-ended-screen h1{margin:8px 0 0;color:var(--text);font-size:clamp(2rem,5vw,3.2rem);font-weight:950;letter-spacing:-.045em}
+.gameplay-heading>p:last-child,.game-ended-description{max-width:620px;margin:10px auto 0;color:var(--muted);font-size:.92rem;line-height:1.65}
+.dev-preview-label{width:fit-content;margin:0 auto;border:1px dashed var(--coral);border-radius:6px;padding:6px 10px;color:#ffad9e;font-size:.68rem;font-weight:950;letter-spacing:.04em}
+.rules-panel{border:2px solid var(--line);border-radius:10px;padding:clamp(18px,4vw,28px);background:var(--surface)}
+.rules-panel ul{display:grid;gap:13px;margin:22px 0 0;padding-left:22px;color:var(--muted);line-height:1.65}
+.rules-panel li::marker{color:var(--acid);font-weight:950}
+.rules-stat{display:inline-flex;min-width:130px;align-items:center;gap:10px;margin-right:18px;color:var(--muted);font-size:.78rem}
+.rules-stat strong{color:var(--acid);font-size:1.8rem;font-weight:950;font-variant-numeric:tabular-nums}
+.gameplay-actions{display:flex;width:min(100%,500px);flex-direction:column;gap:10px;margin:auto auto 0}
+.game-primary-button,.game-secondary-button,.game-danger-button,.game-text-button{min-height:56px;border-radius:8px;padding:0 18px;font-size:.95rem;font-weight:950;cursor:pointer}
+.game-primary-button{border:2px solid var(--acid);background:var(--acid);color:#111;box-shadow:0 4px 0 #000}
+.game-primary-button:active{transform:translateY(2px);box-shadow:0 2px 0 #000}
+.game-secondary-button{border:2px solid var(--line-strong);background:#242424;color:var(--text)}
+.game-secondary-button:hover{border-color:var(--acid)}
+.game-danger-button{border:2px solid var(--coral);background:var(--coral);color:#1b0b08}
+.game-text-button{border:0;background:transparent;color:var(--muted)}
+.playing-screen{min-height:min(76dvh,820px)}
+.playing-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.playing-game-name{margin:0;color:var(--text);font-size:.9rem;font-weight:950}
+.playing-progress{margin:4px 0 0;color:var(--soft);font-size:.73rem;font-variant-numeric:tabular-nums}
+.end-game-button{min-height:44px;border:1px solid #75443b;border-radius:7px;padding:0 14px;background:#2d1a17;color:#ffad9e;font-size:.78rem;font-weight:900;cursor:pointer}
+.playing-card{display:flex;width:100%;min-height:360px;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:22px;border:2px solid var(--line-strong);border-top:7px solid var(--acid);border-radius:12px;padding:clamp(20px,5vw,44px);background:var(--surface);box-shadow:0 7px 0 #000;text-align:center}
+.playing-card--secret{border-top-color:var(--coral)}
+.playing-card-meta{display:flex;flex-wrap:wrap;justify-content:center;gap:7px}
+.playing-card-meta>span{border:1px solid var(--line);border-radius:5px;padding:5px 9px;color:var(--muted);font-size:.68rem;font-weight:900}
+.playing-card-meta .secret-chip{border-color:var(--coral);color:#ffad9e}
+.playing-card h1{margin:0;color:var(--acid);font-size:clamp(1.55rem,4vw,2.4rem);font-weight:950}
+.playing-card--secret h1{color:#ffad9e}
+.game-card-content,.secret-reveal-area,.secret-revealed-content{display:grid;width:100%;justify-items:center;gap:14px}
+.game-card-instruction{margin:0;color:var(--muted);font-size:clamp(.9rem,2vw,1.1rem);font-weight:800;line-height:1.55}
+.game-card-prompt{max-width:720px;margin:0;color:var(--text);font-size:clamp(1.3rem,3.7vw,2.4rem);font-weight:950;line-height:1.45;overflow-wrap:anywhere}
+.secret-hidden-message{margin:10px 0;color:var(--soft);font-size:.88rem}
+.secret-reveal-button{width:min(100%,420px);min-height:64px;border:2px dashed var(--coral);border-radius:8px;padding:12px;background:#301c18;color:#ffb5a7;font-size:.92rem;font-weight:950;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+.secret-reveal-button:active{background:#4a241d}
+.game-card-extra{display:grid;width:100%;gap:6px;border-top:1px solid var(--line);padding-top:14px;text-align:left}
+.game-card-extra p{margin:0;color:var(--soft);font-size:.72rem;line-height:1.5}
+.game-card-extra strong{color:var(--muted)}
+.playing-actions{margin-top:0}
+.game-ended-screen{min-height:66dvh;align-items:center;justify-content:center;text-align:center}
+.game-ended-mark{display:grid;width:76px;height:76px;place-items:center;border:3px solid var(--acid);border-radius:50%;background:var(--acid);color:#111;font-size:2.2rem;font-weight:950}
+.game-ended-screen .gameplay-actions{margin:20px auto 0}
+.game-confirm-overlay{position:fixed;z-index:50;inset:0;display:grid;place-items:center;padding:16px;background:rgb(0 0 0 / 82%)}
+.game-confirm-dialog{width:min(100%,440px);border:2px solid var(--coral);border-radius:10px;padding:22px;background:#171311;box-shadow:0 8px 0 #000}
+.game-confirm-dialog h2{margin:0;color:var(--text);font-size:1.25rem;font-weight:950}
+.game-confirm-dialog p{margin:8px 0 0;color:var(--muted);font-size:.82rem;line-height:1.5}
+.game-confirm-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:20px}
+.game-confirm-actions button{min-height:50px;padding-inline:8px;font-size:.78rem}
+.dev-preview-box{display:grid;gap:10px;margin-top:18px;border-top:1px dashed var(--line);padding-top:16px}
+.dev-preview-box p{margin:0;color:#ffad9e;font-size:.72rem;line-height:1.5}
+.dev-preview-button{min-height:48px;border:2px dashed var(--coral);border-radius:7px;padding:9px 14px;background:#2a1916;color:#ffb5a7;font-size:.8rem;font-weight:900;cursor:pointer}
+.dev-preview-button:hover{background:#3a211b}
+@media(min-width:900px){.playing-screen{min-height:min(78dvh,820px)}.playing-card--tv{min-height:440px}.playing-card--tv .game-card-prompt{font-size:clamp(2rem,4vw,3.6rem)}}
+@media(max-width:600px){.gameplay-screen{min-height:calc(100dvh - 130px);gap:14px}.playing-card{min-height:340px;padding:18px 14px}.game-confirm-actions{grid-template-columns:1fr}}

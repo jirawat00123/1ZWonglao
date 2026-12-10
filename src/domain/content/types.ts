@@ -28,6 +28,8 @@ export interface GameDefinition {
   description: string;
   gameType: GameType;
   minPlayableCards: number;
+  /** Behavior after the current shuffled deck is exhausted. Defaults to end. */
+  deckExhaustion?: 'end' | 'reshuffle';
 }
 
 export interface ModeCondition {

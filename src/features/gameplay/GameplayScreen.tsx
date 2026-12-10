@@ -1,0 +1,198 @@
+import { useEffect, useState } from 'react';
+import type { KeyboardEvent, PointerEvent } from 'react';
+import type { DeviceMode } from '../../domain/content/types';
+import type { GameSession } from '../../domain/game-engine/game-session';
+import './gameplay.css';
+
+interface GameplayScreenProps {
+  session: GameSession;
+  displayMode: DeviceMode;
+  isDevPreview: boolean;
+  onStart: () => void;
+  onContinue: () => void;
+  onEnd: () => void;
+  onRestart: () => void;
+  onOtherGame: () => void;
+  onHome: () => void;
+}
+
+export function GameplayScreen({
+  session, displayMode, isDevPreview, onStart, onContinue, onEnd, onRestart, onOtherGame, onHome,
+}: GameplayScreenProps) {
+  const [endConfirmationOpen, setEndConfirmationOpen] = useState(false);
+  const [secretRevealed, setSecretRevealed] = useState(false);
+  const card = session.currentCard;
+  const isSecret = card?.isSecret === true;
+  const instruction = card
+    ? displayMode === 'tv' ? (card.tvText ?? '') : card.mobileText
+    : '';
+
+  useEffect(() => {
+    setSecretRevealed(false);
+  }, [card?.cardId, session.phase]);
+
+  useEffect(() => {
+    const hideSecret = () => setSecretRevealed(false);
+    const onVisibilityChange = () => {
+      if (document.visibilityState !== 'visible') hideSecret();
+    };
+    window.addEventListener('blur', hideSecret);
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    return () => {
+      window.removeEventListener('blur', hideSecret);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+    };
+  }, []);
+
+  function revealOnPointerDown(event: PointerEvent<HTMLButtonElement>): void {
+    if (event.button !== 0) return;
+    setSecretRevealed(true);
+  }
+
+  function revealOnKeyDown(event: KeyboardEvent<HTMLButtonElement>): void {
+    if (event.key !== ' ' && event.key !== 'Enter') return;
+    event.preventDefault();
+    setSecretRevealed(true);
+  }
+
+  if (session.phase === 'rules') {
+    return (
+      <section className="gameplay-screen rules-screen" aria-labelledby="game-rules-title">
+        <button className="back-button" type="button" onClick={onOtherGame}>
+          <span aria-hidden="true">←</span> กลับไปเลือกเกม
+        </button>
+        {isDevPreview ? <p className="dev-preview-label">DEV PREVIEW · ข้อมูลจำลอง ไม่ใช่เกมจริง</p> : null}
+        <div className="gameplay-heading">
+          <p className="eyebrow"><span className="eyebrow-mark" /> กติกาก่อนเริ่ม</p>
+          <h1 id="game-rules-title">{session.game.name}</h1>
+          <p>{session.game.description}</p>
+        </div>
+        <div className="rules-panel">
+          <div className="rules-stat">
+            <strong>{session.cards.length}</strong><span>การ์ดที่ผ่านการกรอง</span>
+          </div>
+          <div className="rules-stat">
+            <strong>{session.game.minPlayableCards}</strong><span>การ์ดขั้นต่ำ</span>
+          </div>
+          <ul>
+            <li>อ่านโจทย์และทำตามคำสั่งที่แสดงบนหน้าจอ</li>
+            <li>เมื่อทุกคนพร้อม กด “ไปต่อ!” เพื่อเปิดการ์ดใบถัดไป</li>
+            <li>ไม่มีชื่อหรือหมายเลขผู้เล่น และไม่มีการเก็บคะแนนหรืออันดับ</li>
+            <li>{session.game.deckExhaustion === 'reshuffle'
+              ? 'เมื่อการ์ดหมด ระบบจะสับชุดใหม่โดยไม่ซ้ำภายในแต่ละชุด'
+              : 'เมื่อใช้การ์ดครบชุด เกมจะจบโดยไม่สุ่มการ์ดซ้ำ'}</li>
+          </ul>
+        </div>
+        <div className="gameplay-actions">
+          <button className="game-primary-button" type="button" onClick={onStart}>เริ่มเกม!</button>
+          <button className="game-secondary-button" type="button" onClick={onOtherGame}>เลือกเกมอื่น</button>
+        </div>
+      </section>
+    );
+  }
+
+  if (session.phase === 'ended') {
+    const exhausted = session.endReason === 'deck-exhausted';
+    return (
+      <section className="gameplay-screen game-ended-screen" aria-labelledby="game-ended-title">
+        {isDevPreview ? <p className="dev-preview-label">DEV PREVIEW · ข้อมูลจำลอง ไม่ใช่เกมจริง</p> : null}
+        <div className="game-ended-mark" aria-hidden="true">✓</div>
+        <p className="eyebrow"><span className="eyebrow-mark" /> จบรอบการเล่น</p>
+        <h1 id="game-ended-title">{exhausted ? 'ใช้การ์ดครบชุดแล้ว!' : 'จบเกมแล้ว!'}</h1>
+        <p className="game-ended-description">{exhausted
+          ? 'คุณเปิดการ์ดครบทุกใบในชุดนี้แล้ว'
+          : 'เกมนี้จบลงตามที่ผู้เล่นเลือก'}</p>
+        <div className="gameplay-actions">
+          <button className="game-primary-button" type="button" onClick={onRestart}>เล่นเกมนี้อีกครั้ง</button>
+          <button className="game-secondary-button" type="button" onClick={onOtherGame}>เลือกเกมอื่น</button>
+          <button className="game-text-button" type="button" onClick={onHome}>กลับหน้าแรก</button>
+        </div>
+      </section>
+    );
+  }
+
+  if (!card) {
+    return (
+      <section className="gameplay-screen" role="alert">
+        <h1>ไม่พบการ์ดปัจจุบัน</h1>
+        <p>กลับไปเลือกเกมแล้วลองเริ่มใหม่อีกครั้ง</p>
+        <button className="game-secondary-button" type="button" onClick={onOtherGame}>กลับไปเลือกเกม</button>
+      </section>
+    );
+  }
+
+  return (
+    <section className="gameplay-screen playing-screen" aria-labelledby="current-game-title">
+      <div className="playing-toolbar">
+        <div>
+          <p className="playing-game-name">{session.game.name}</p>
+          <p className="playing-progress">ชุดที่ {session.cycleNumber} · การ์ด {session.cardsPlayedInCycle}/{session.cards.length}</p>
+        </div>
+        <button className="end-game-button" type="button" onClick={() => setEndConfirmationOpen(true)}>จบเกม</button>
+      </div>
+
+      {isDevPreview ? <p className="dev-preview-label">DEV PREVIEW · ข้อมูลจำลอง ไม่ใช่เกมจริง</p> : null}
+
+      <article className={['playing-card', isSecret ? 'playing-card--secret' : '', displayMode === 'tv' ? 'playing-card--tv' : ''].filter(Boolean).join(' ')}>
+        <div className="playing-card-meta">
+          <span>{card.gameType}</span><span>ระดับ {card.intensityLevel}</span>
+          {isSecret ? <span className="secret-chip">การ์ดลับ</span> : null}
+        </div>
+        <h1 id="current-game-title">{isSecret ? 'การ์ดลับของวง' : 'ทำตามโจทย์นี้!'}</h1>
+
+        {isSecret && displayMode === 'mobile' ? (
+          <div className="secret-reveal-area">
+            {secretRevealed ? (
+              <div className="secret-revealed-content" aria-live="polite">
+                <p className="game-card-instruction">{instruction}</p>
+                <p className="game-card-prompt">{card.prompt}</p>
+              </div>
+            ) : <p className="secret-hidden-message">เนื้อหานี้ถูกซ่อนไว้</p>}
+            <button
+              className="secret-reveal-button"
+              type="button"
+              aria-pressed={secretRevealed}
+              aria-label="กดค้างเพื่อแอบดูโจทย์ลับ แล้วปล่อยเพื่อซ่อน"
+              onPointerDown={revealOnPointerDown}
+              onPointerUp={() => setSecretRevealed(false)}
+              onPointerLeave={() => setSecretRevealed(false)}
+              onPointerCancel={() => setSecretRevealed(false)}
+              onKeyDown={revealOnKeyDown}
+              onKeyUp={() => setSecretRevealed(false)}
+              onBlur={() => setSecretRevealed(false)}
+            >
+              {secretRevealed ? 'กำลังเปิดโจทย์ลับ · ปล่อยเพื่อซ่อน' : 'กดค้างเพื่อแอบดูโจทย์ลับ'}
+            </button>
+          </div>
+        ) : (
+          <div className="game-card-content">
+            <p className="game-card-instruction">{instruction}</p>
+            <p className="game-card-prompt">{card.prompt}</p>
+          </div>
+        )}
+
+        <div className="game-card-extra">
+          <p><strong>กติกาการข้าม:</strong> {card.skipRule}</p>
+          <p><strong>บทลงโทษตามกติกา:</strong> {card.penaltyText}</p>
+        </div>
+      </article>
+
+      <div className="gameplay-actions playing-actions">
+        <button className="game-primary-button" type="button" onClick={onContinue}>ไปต่อ!</button>
+      </div>
+
+      {endConfirmationOpen ? (
+        <div className="game-confirm-overlay" role="presentation">
+          <section className="game-confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="end-confirm-title">
+            <h2 id="end-confirm-title">ต้องการจบเกมหรือไม่?</h2>
+            <p>การจบเกมจะสิ้นสุดชุดการเล่นปัจจุบัน</p>
+            <div className="game-confirm-actions">
+              <button className="game-secondary-button" type="button" onClick={() => setEndConfirmationOpen(false)}>เล่นต่อ</button>
+              <button className="game-danger-button" type="button" onClick={onEnd}>ยืนยันจบเกม</button>
+            </div>
+          </section>
+        </div>
+      ) : null}
+    </section>
+  );
+}

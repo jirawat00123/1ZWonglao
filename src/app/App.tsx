@@ -10,7 +10,17 @@ import { sfxEngine } from '../services/audio/sfx-engine';
 import { devLog } from '../services/debug/dev-logger';
 import { loadContentBundle, ContentValidationError } from '../data/content-loader';
 import { getGameAvailability } from '../domain/content/content-filter';
-import type { GameAvailability } from '../domain/content/types';
+import type { ContentBundle, ContentSelection, GameAvailability } from '../domain/content/types';
+import {
+  advanceGameSession,
+  createGameSession,
+  endGameSession,
+  restartGameSession,
+  startGameSession,
+  type GameSession,
+} from '../domain/game-engine/game-session';
+import { GameplayScreen } from '../features/gameplay/GameplayScreen';
+import { buildDevPreviewAvailability } from '../features/gameplay/dev-preview';
 import {
   canContinueToGames,
   canSelectPlayerGroup,
@@ -21,7 +31,7 @@ import {
 } from '../features/home/home-selection';
 
 type Notice = 'offline-ready' | 'update-ready' | null;
-type Screen = 'home' | 'games';
+type Screen = 'home' | 'games' | 'rules' | 'playing' | 'ended';
 type DisplayMode = 'mobile' | 'tv';
 type SettingsFeedback = 'sfx-ok' | 'haptics-ok' | 'haptics-unavailable' | 'reset' | null;
 
@@ -56,6 +66,9 @@ export function App() {
   const [settingsFeedback, setSettingsFeedback] = useState<SettingsFeedback>(null);
   const [catalogStatus, setCatalogStatus] = useState<'idle' | 'loading' | 'loaded' | 'error'>('idle');
   const [catalogAvailability, setCatalogAvailability] = useState<GameAvailability[]>([]);
+  const [catalogBundle, setCatalogBundle] = useState<ContentBundle | null>(null);
+  const [gameSession, setGameSession] = useState<GameSession | null>(null);
+  const [isDevPreview, setIsDevPreview] = useState(false);
   const [catalogError, setCatalogError] = useState('');
   const [catalogRequest, setCatalogRequest] = useState(0);
   const settingsCloseRef = useRef<HTMLButtonElement>(null);
@@ -65,6 +78,7 @@ export function App() {
   const canBrowseGames = canContinueToGames({ mode: selectedMode, players: selectedPlayers });
   const selectedModeLabel = selectedMode ? MODE_DETAILS[selectedMode].title : '';
   const selectedPlayerLabel = selectedPlayers ? PLAYER_DETAILS[selectedPlayers].title : '';
+  const isGameFlow = screen === 'rules' || screen === 'playing' || screen === 'ended';
 
   useEffect(() => {
     const onOfflineReady = () => setNotice('offline-ready');
@@ -90,6 +104,7 @@ export function App() {
     void loadContentBundle()
       .then((bundle) => {
         if (!active) return;
+        setCatalogBundle(bundle);
         setCatalogAvailability(getGameAvailability(bundle, {
           mode: selectedMode,
           players: selectedPlayers,
@@ -181,7 +196,80 @@ export function App() {
   }
 
   function goHome(): void {
+    setGameSession(null);
+    setIsDevPreview(false);
     setScreen('home');
+    void playTap();
+  }
+
+  function openGameSession(availability: GameAvailability, devPreview = false): void {
+    if (!selectedMode || !selectedPlayers || !availability.isPlayable) return;
+    const selection: ContentSelection = { mode: selectedMode, players: selectedPlayers, device: displayMode };
+    try {
+      setGameSession(createGameSession(availability, selection));
+      setIsDevPreview(devPreview);
+      setScreen('rules');
+      void playTap();
+    } catch (error) {
+      devLog.warn('เริ่มเตรียมเกมไม่สำเร็จ', { error, gameId: availability.game.gameId });
+    }
+  }
+
+  function openDevPreview(): void {
+    if (!import.meta.env.DEV || !catalogBundle || !selectedMode || !selectedPlayers) return;
+    try {
+      const selection: ContentSelection = { mode: selectedMode, players: selectedPlayers, device: displayMode };
+      openGameSession(buildDevPreviewAvailability(catalogBundle, selection), true);
+    } catch (error) {
+      devLog.warn('สร้างข้อมูลจำลองสำหรับทดสอบ Engine ไม่สำเร็จ', { error });
+    }
+  }
+
+  function startSelectedGame(): void {
+    if (!gameSession) return;
+    try {
+      setGameSession(startGameSession(gameSession));
+      setScreen('playing');
+      void playTap();
+    } catch (error) {
+      devLog.warn('เริ่มเกมไม่สำเร็จ', { error });
+    }
+  }
+
+  function continueGame(): void {
+    if (!gameSession) return;
+    try {
+      const next = advanceGameSession(gameSession);
+      setGameSession(next);
+      if (next.phase === 'ended') setScreen('ended');
+      void playTap();
+    } catch (error) {
+      devLog.warn('เปิดการ์ดถัดไปไม่สำเร็จ', { error });
+    }
+  }
+
+  function finishCurrentGame(): void {
+    if (!gameSession) return;
+    setGameSession(endGameSession(gameSession));
+    setScreen('ended');
+    void playTap();
+  }
+
+  function replayCurrentGame(): void {
+    if (!gameSession) return;
+    try {
+      setGameSession(restartGameSession(gameSession));
+      setScreen('playing');
+      void playTap();
+    } catch (error) {
+      devLog.warn('เริ่มเกมเดิมอีกครั้งไม่สำเร็จ', { error });
+    }
+  }
+
+  function chooseAnotherGame(): void {
+    setGameSession(null);
+    setIsDevPreview(false);
+    setScreen('games');
     void playTap();
   }
 
@@ -270,7 +358,8 @@ export function App() {
               type="button"
               aria-pressed={displayMode === 'tv'}
               onClick={toggleDisplayMode}
-              title={displayMode === 'tv' ? 'กลับสู่รูปแบบมือถือ' : 'เปิดโหมดจอใหญ่'}
+              disabled={isGameFlow}
+              title={isGameFlow ? 'ออกจากเกมก่อนเปลี่ยนรูปแบบหน้าจอ' : displayMode === 'tv' ? 'กลับสู่รูปแบบมือถือ' : 'เปิดโหมดจอใหญ่'}
             >
               <span aria-hidden="true">▣</span>
               <span className="utility-label">{displayMode === 'tv' ? 'กลับสู่มือถือ' : 'จอใหญ่'}</span>
@@ -386,7 +475,7 @@ export function App() {
               <span>ไม่ต้องสมัครสมาชิก</span>
             </footer>
           </section>
-        ) : (
+        ) : screen === 'games' ? (
           <section className="games-screen" aria-labelledby="games-title">
             <button className="back-button" type="button" onClick={goHome}>
               <span aria-hidden="true">←</span> กลับไปเลือกโหมด
@@ -426,6 +515,12 @@ export function App() {
                 <p>ยังไม่พบรายการเกมใน games-data.json</p>
                 <p className="empty-note">เมื่อเพิ่มข้อมูลเกมและการ์ดที่ผ่านการตรวจ เกมจะแสดงตามโหมด จำนวนผู้เล่น และอุปกรณ์ที่เลือก</p>
                 <button className="secondary-button" type="button" onClick={goHome}>กลับไปหน้าแรก</button>
+                {import.meta.env.DEV ? (
+                  <div className="dev-preview-box">
+                    <p>Developer Preview เท่านั้น · ใช้ข้อมูลจำลองจาก Source Code ไม่ได้เพิ่มเกมหรือการ์ดลง Production Data</p>
+                    <button className="dev-preview-button" type="button" onClick={openDevPreview}>ทดลอง Core Game Engine ด้วยข้อมูลจำลอง</button>
+                  </div>
+                ) : null}
               </div>
             ) : null}
 
@@ -436,7 +531,7 @@ export function App() {
                     <div className="game-catalog-heading">
                       <span className="game-type-label">{item.game.gameType}</span>
                       <span className={`game-catalog-status ${item.isPlayable ? 'is-ready' : 'is-not-ready'}`}>
-                        {item.isPlayable ? 'ผ่านเกณฑ์ Content' : 'เนื้อหายังไม่ครบ'}
+                        {!item.isPlayable ? 'เนื้อหายังไม่ครบ' : item.game.gameType === 'ผลัดกันเล่น' ? 'พร้อมเล่น' : 'รอ Phase 4'}
                       </span>
                     </div>
                     <h2>{item.game.name}</h2>
@@ -446,15 +541,51 @@ export function App() {
                       <span>/ {item.minPlayableCards} การ์ดขั้นต่ำที่ต้องมี</span>
                     </div>
                     <p className="game-catalog-note">
-                      {item.isPlayable
-                        ? 'ข้อมูลผ่านเงื่อนไขโหมด จำนวนผู้เล่น และรูปแบบอุปกรณ์แล้ว'
-                        : 'เกมนี้ยังไม่พร้อมเล่น เพราะจำนวนการ์ดหลังกรองยังไม่ถึงเกณฑ์ขั้นต่ำ'}
+                      {!item.isPlayable
+                        ? 'เกมนี้ยังไม่พร้อมเล่น เพราะจำนวนการ์ดหลังกรองยังไม่ถึงเกณฑ์ขั้นต่ำ'
+                        : item.game.gameType === 'ผลัดกันเล่น'
+                          ? 'เกมนี้ผ่านการกรองและสามารถเข้าสู่หน้ากติกาก่อนเริ่มได้'
+                          : 'กลไกโหวตและภารกิจจะพัฒนาใน Phase 4'}
                     </p>
-                    <p className="game-catalog-phase-note">ระบบเริ่มเกมจะพัฒนาใน Phase 3</p>
+                    <button
+                      className="catalog-play-button"
+                      type="button"
+                      disabled={!item.isPlayable || item.game.gameType !== 'ผลัดกันเล่น'}
+                      onClick={() => openGameSession(item)}
+                    >
+                      {!item.isPlayable ? 'เนื้อหายังไม่พร้อม' : item.game.gameType === 'ผลัดกันเล่น' ? 'เลือกเกมนี้' : 'รอ Phase 4'}
+                    </button>
                   </article>
                 ))}
               </div>
             ) : null}
+
+            {catalogStatus === 'loaded' && catalogAvailability.length > 0 && import.meta.env.DEV ? (
+              <div className="dev-preview-box">
+                <p>Developer Preview เท่านั้น · ข้อมูลจำลองไม่ถูกบันทึกลงคลังเกมจริง</p>
+                <button className="dev-preview-button" type="button" onClick={openDevPreview}>ทดลอง Core Game Engine ด้วยข้อมูลจำลอง</button>
+              </div>
+            ) : null}
+          </section>
+        ) : gameSession ? (
+          <GameplayScreen
+            session={gameSession}
+            displayMode={displayMode}
+            isDevPreview={isDevPreview}
+            onStart={startSelectedGame}
+            onContinue={continueGame}
+            onEnd={finishCurrentGame}
+            onRestart={replayCurrentGame}
+            onOtherGame={chooseAnotherGame}
+            onHome={goHome}
+          />
+        ) : (
+          <section className="games-screen">
+            <div className="empty-games">
+              <h2>ไม่พบสถานะการเล่น</h2>
+              <p>กลับไปเลือกเกมแล้วเริ่มใหม่อีกครั้ง</p>
+              <button className="secondary-button" type="button" onClick={chooseAnotherGame}>กลับไปเลือกเกม</button>
+            </div>
           </section>
         )}
       </div>

@@ -100,6 +100,24 @@ describe('Content Validator', () => {
     expect(issues.some((item) => item.message.includes('โหมด 18+'))).toBe(true);
   });
 
+  it('ยอมรับและตรวจค่า deckExhaustion ของแต่ละเกม', () => {
+    const valid = validateContentBundle(makeBundle({
+      games: [{
+        gameId: 'GAME-VOTE', name: 'เกมทดสอบ', description: 'ข้อมูลทดสอบ ไม่ใช่เกมจริง',
+        gameType: 'โหวต', minPlayableCards: 1, deckExhaustion: 'reshuffle',
+      }],
+    }));
+    expect(valid).toEqual([]);
+
+    const invalid = validateContentBundle(makeBundle({
+      games: [{
+        gameId: 'GAME-VOTE', name: 'เกมทดสอบ', description: 'ข้อมูลทดสอบ ไม่ใช่เกมจริง',
+        gameType: 'โหวต', minPlayableCards: 1, deckExhaustion: 'loop',
+      } as never],
+    }));
+    expect(invalid.some((item) => item.path === 'games[0].deckExhaustion')).toBe(true);
+  });
+
   it('ตรวจ timerSeconds ให้สัมพันธ์กับ hasTimer', () => {
     const issues = validateContentBundle(makeBundle({
       cards: [makeCard({ hasTimer: true, timerSeconds: null })],

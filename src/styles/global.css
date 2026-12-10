@@ -548,3 +548,24 @@ button:disabled { cursor: not-allowed; }
     transition-duration: 0.01ms;
   }
 }
+
+/* Game selection action added with the Core Game Engine */
+.catalog-play-button {
+  min-height: 46px;
+  width: 100%;
+  margin-top: auto;
+  border: 2px solid var(--acid);
+  border-radius: 7px;
+  padding: 8px 12px;
+  background: var(--acid);
+  color: #111;
+  font-size: 0.8rem;
+  font-weight: 950;
+  cursor: pointer;
+}
+.catalog-play-button:disabled {
+  border-color: var(--line);
+  background: #252525;
+  color: var(--soft);
+}
+.catalog-play-button:not(:disabled):active { transform: translateY(2px); }

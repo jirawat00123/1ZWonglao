@@ -76,10 +76,11 @@ function validateGames(value, issues) {
   value.forEach((game, i) => {
     const path = 'games[' + i + ']';
     if (!record(game)) { issue(issues, path, 'ข้อมูลเกมต้องเป็น Object'); return; }
-    checkAllowedKeys(game, ['gameId', 'name', 'description', 'gameType', 'minPlayableCards'], path, issues);
+    checkAllowedKeys(game, ['gameId', 'name', 'description', 'gameType', 'minPlayableCards', 'deckExhaustion'], path, issues);
     ['gameId', 'name', 'description'].forEach((key) => { if (!nonEmpty(game[key])) issue(issues, path + '.' + key, 'ต้องเป็นข้อความที่ไม่ว่าง'); });
     if (!GAME_TYPES.has(game.gameType)) issue(issues, path + '.gameType', 'ต้องเป็น ผลัดกันเล่น, โหวต หรือ ภารกิจ');
     if (!integer(game.minPlayableCards) || game.minPlayableCards < 1) issue(issues, path + '.minPlayableCards', 'ต้องเป็นจำนวนเต็มตั้งแต่ 1 ขึ้นไป');
+    if (game.deckExhaustion !== undefined && !['end', 'reshuffle'].includes(game.deckExhaustion)) issue(issues, path + '.deckExhaustion', 'ต้องเป็น end หรือ reshuffle');
     if (nonEmpty(game.gameId)) {
       if (games.has(game.gameId)) issue(issues, path + '.gameId', 'gameId ซ้ำ: ' + game.gameId);
       else games.set(game.gameId, game);
