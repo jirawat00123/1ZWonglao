@@ -5,27 +5,27 @@ const integer = Number.isInteger;
 const issue = (issues, path, message) => issues.push({ path, message, severity: 'error' });
 function checkAllowedKeys(value, allowed, path, issues) {
   Object.keys(value).forEach((key) => {
-    if (!allowed.includes(key)) issue(issues, path + '.' + key, 'ไม่รองรับฟิลด์นี้ใน Data Contract');
+    if (!allowed.includes(key)) issue(issues, `${path}.${key}`, 'ไม่รองรับฟิลด์นี้ใน Data Contract');
   });
 }
 
 function validateModes(value, issues) {
-  if (!record(value) || !Array.isArray(value['โหมด'])) {
+  if (!record(value) || !Array.isArray(value.โหมด)) {
     issue(issues, 'modes.โหมด', 'ต้องเป็นรายการโหมด');
     return { modes: [], relationships: new Set() };
   }
   const ids = new Set();
   const relationships = new Set();
   value['โหมด'].forEach((mode, i) => {
-    const path = 'modes.โหมด[' + i + ']';
+    const path = `modes.โหมด[${i}]`;
     if (!record(mode)) { issue(issues, path, 'ข้อมูลโหมดต้องเป็น Object'); return; }
     checkAllowedKeys(mode, ['รหัส', 'ชื่อ', 'จำนวนผู้เล่น', 'เงื่อนไข'], path, issues);
-    const id = mode['รหัส'];
+    const id = mode.รหัส;
     if (!['general', 'adult'].includes(id)) issue(issues, path + '.รหัส', 'รองรับรหัส general หรือ adult เท่านั้น');
     else if (ids.has(id)) issue(issues, path + '.รหัส', 'รหัสโหมดซ้ำ: ' + id);
     else ids.add(id);
-    if (!nonEmpty(mode['ชื่อ'])) issue(issues, path + '.ชื่อ', 'ต้องระบุชื่อโหมด');
-    const players = mode['จำนวนผู้เล่น'];
+    if (!nonEmpty(mode.ชื่อ)) issue(issues, path + '.ชื่อ', 'ต้องระบุชื่อโหมด');
+    const players = mode.จำนวนผู้เล่น;
     if (!record(players)) {
       issue(issues, path + '.จำนวนผู้เล่น', 'ต้องระบุกติกาจำนวนผู้เล่น');
     } else {
@@ -35,14 +35,14 @@ function validateModes(value, issues) {
       if (!Array.isArray(players['กลุ่มที่เลือกได้']) || players['กลุ่มที่เลือกได้'].some((v) => !nonEmpty(v))) issue(issues, path + '.จำนวนผู้เล่น.กลุ่มที่เลือกได้', 'ต้องเป็นรายการกลุ่มผู้เล่น');
       if (id === 'adult' && (players.minPlayers !== 2 || players.maxPlayers !== 2 || JSON.stringify(players['กลุ่มที่เลือกได้']) !== JSON.stringify(['2 คน']))) issue(issues, path + '.จำนวนผู้เล่น', 'โหมด 18+ ต้องรองรับเฉพาะ 2 คน และ minPlayers/maxPlayers ต้องเท่ากับ 2');
     }
-    if (!Array.isArray(mode['เงื่อนไข']) || mode['เงื่อนไข'].length === 0) { issue(issues, path + '.เงื่อนไข', 'ต้องมีเงื่อนไขอย่างน้อย 1 รายการ'); return; }
+    if (!Array.isArray(mode.เงื่อนไข) || mode['เงื่อนไข'].length === 0) { issue(issues, path + '.เงื่อนไข', 'ต้องมีเงื่อนไขอย่างน้อย 1 รายการ'); return; }
     mode['เงื่อนไข'].forEach((condition, j) => {
-      const cp = path + '.เงื่อนไข[' + j + ']';
+      const cp = `${path}.เงื่อนไข[${j}]`;
       if (!record(condition)) { issue(issues, cp, 'เงื่อนไขต้องเป็น Object'); return; }
       checkAllowedKeys(condition, ['ความสัมพันธ์', 'ระดับความแรง'], cp, issues);
-      if (!nonEmpty(condition['ความสัมพันธ์'])) issue(issues, cp + '.ความสัมพันธ์', 'ต้องระบุ Tag ความสัมพันธ์');
+      if (!nonEmpty(condition.ความสัมพันธ์)) issue(issues, cp + '.ความสัมพันธ์', 'ต้องระบุ Tag ความสัมพันธ์');
       else relationships.add(condition['ความสัมพันธ์']);
-      if (!Array.isArray(condition['ระดับความแรง']) || condition['ระดับความแรง'].length === 0 || condition['ระดับความแรง'].some((v) => !integer(v) || v < 1 || v > 4)) issue(issues, cp + '.ระดับความแรง', 'ต้องเป็นรายการระดับความแรง 1–4');
+      if (!Array.isArray(condition.ระดับความแรง) || condition['ระดับความแรง'].length === 0 || condition['ระดับความแรง'].some((v) => !integer(v) || v < 1 || v > 4)) issue(issues, cp + '.ระดับความแรง', 'ต้องเป็นรายการระดับความแรง 1–4');
     });
   });
   ['general', 'adult'].forEach((id) => { if (!ids.has(id)) issue(issues, 'modes.โหมด', 'ต้องมีโหมด ' + id); });

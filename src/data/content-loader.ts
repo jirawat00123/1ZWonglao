@@ -17,24 +17,24 @@ export class ContentLoadError extends Error {
 
 export class ContentValidationError extends Error {
   constructor(readonly issues: ReturnType<typeof validateContentBundle>) {
-    super(issues.map((item) => item.path + ': ' + item.message).join('\n'));
+    super(issues.map((item) => `${item.path}: ${item.message}`).join('\n'));
     this.name = 'ContentValidationError';
   }
 }
 
 async function readJson(fileName: string, fetcher: typeof fetch): Promise<unknown> {
-  const url = import.meta.env.BASE_URL + 'content/' + fileName;
+  const url = `${import.meta.env.BASE_URL}content/${fileName}`;
   let response: Response;
   try {
     response = await fetcher(url);
   } catch (error) {
     throw new ContentLoadError('เชื่อมต่อเพื่ออ่าน ' + fileName + ' ไม่สำเร็จ', { cause: error });
   }
-  if (!response.ok) throw new ContentLoadError('อ่าน ' + fileName + ' ไม่สำเร็จ (HTTP ' + response.status + ')');
+  if (!response.ok) throw new ContentLoadError(`อ่าน ${fileName} ไม่สำเร็จ (HTTP ${response.status})`);
   try {
     return await response.json();
   } catch (error) {
-    throw new ContentLoadError(fileName + ' มีรูปแบบ JSON ไม่ถูกต้อง', { cause: error });
+    throw new ContentLoadError(`${fileName} มีรูปแบบ JSON ไม่ถูกต้อง`, { cause: error });
   }
 }
 

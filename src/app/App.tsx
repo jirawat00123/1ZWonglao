@@ -397,11 +397,11 @@ export function App() {
               <p>เลือกเกมแล้วเริ่มเล่นได้ทันที</p>
             </div>
 
-            <div className="selection-summary" role="group" aria-label="ตัวเลือกปัจจุบัน">
+            <section className="selection-summary" aria-label="ตัวเลือกปัจจุบัน">
               <span className={`summary-chip summary-chip--${selectedMode}`}>{selectedMode ? MODE_DETAILS[selectedMode].title : ''}</span>
               <span className="summary-chip">{selectedPlayers ? PLAYER_DETAILS[selectedPlayers].title : ''}</span>
               <span className="summary-chip">{displayMode === 'tv' ? 'จอใหญ่กลางวง' : 'มือถือ'}</span>
-            </div>
+            </section>
 
 {catalogStatus === 'loading' ? (
               <div className="empty-games" role="status">

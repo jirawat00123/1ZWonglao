@@ -1,11 +1,11 @@
 import type { ContentBundle, ContentSelection, GameAvailability, GameCard, GameDefinition } from './types';
 
 function matchesMode(card: GameCard, bundle: ContentBundle, modeId: ContentSelection['mode']): boolean {
-  const mode = bundle.modes['โหมด'].find((item) => item['รหัส'] === modeId);
+  const mode = bundle.modes.โหมด.find((item) => item.รหัส === modeId);
   if (!mode) return false;
-  return mode['เงื่อนไข'].some((condition) =>
-    card.relationships.includes(condition['ความสัมพันธ์']) &&
-    condition['ระดับความแรง'].includes(card.intensityLevel),
+  return mode.เงื่อนไข.some((condition) =>
+    card.relationships.includes(condition.ความสัมพันธ์) &&
+    condition.ระดับความแรง.includes(card.intensityLevel),
   );
 }
 
