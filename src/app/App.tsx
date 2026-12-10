@@ -9,6 +9,7 @@ import {
 import { sfxEngine, type SfxName } from '../services/audio/sfx-engine';
 import { hapticsAdapter, type HapticsEvent } from '../services/haptics/haptics-adapter';
 import { screenWakeLock } from '../services/wake-lock/screen-wake-lock';
+import { fullscreenController } from '../services/fullscreen/fullscreen-controller';
 import { findDirectionalFocusIndex } from '../services/device/tv-navigation';
 import { devLog } from '../services/debug/dev-logger';
 import { loadContentBundle, ContentValidationError } from '../data/content-loader';
@@ -138,6 +139,16 @@ export function App() {
       active = false;
     };
   }, [screen, selectedMode, selectedPlayers, displayMode, catalogRequest]);
+
+  useEffect(() => {
+    const onFullscreenChange = () => {
+      if (displayMode === 'tv' && !document.fullscreenElement) {
+        devLog.info('ออกจาก Fullscreen แล้ว: คง TV Layout ในหน้าต่างปกติ');
+      }
+    };
+    document.addEventListener('fullscreenchange', onFullscreenChange);
+    return () => document.removeEventListener('fullscreenchange', onFullscreenChange);
+  }, [displayMode]);
 
   useEffect(() => {
     if (screen !== 'playing') {
@@ -458,19 +469,15 @@ export function App() {
     setDisplayMode(enteringTv ? 'tv' : 'mobile');
     void playTap();
 
-    if (enteringTv && document.fullscreenEnabled && !document.fullscreenElement) {
-      try {
-        await document.documentElement.requestFullscreen();
-      } catch (error) {
-        devLog.warn('เปิดโหมดเต็มหน้าจอไม่ได้ แต่ยังใช้งานรูปแบบจอใหญ่ต่อได้', { error });
+    if (enteringTv) {
+      const result = await fullscreenController.enter();
+      if (result === 'unsupported' || result === 'rejected') {
+        devLog.warn('เปิด Fullscreen ไม่ได้: ใช้ TV Layout ในหน้าต่างปกติต่อได้');
       }
-    } else if (enteringTv && !document.fullscreenEnabled) {
-      devLog.warn('เบราว์เซอร์นี้ไม่รองรับ Fullscreen API: ใช้รูปแบบจอใหญ่โดยไม่บังคับเต็มหน้าจอ');
-    } else if (!enteringTv && document.fullscreenElement) {
-      try {
-        await document.exitFullscreen();
-      } catch (error) {
-        devLog.warn('ออกจากโหมดเต็มหน้าจอไม่สำเร็จ', { error });
+    } else {
+      const result = await fullscreenController.exit();
+      if (result === 'unsupported' || result === 'rejected') {
+        devLog.warn('ออกจาก Fullscreen ไม่สำเร็จ แต่ยังใช้งานต่อได้');
       }
     }
   }
