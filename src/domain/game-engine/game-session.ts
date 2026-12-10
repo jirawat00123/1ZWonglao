@@ -1,7 +1,16 @@
 import type { ContentSelection, GameAvailability, GameCard, GameDefinition } from '../content/types';
+import { createDeadline, isDeadlineReached, VOTE_COUNTDOWN_DURATION_MS, getRemainingSeconds } from './deadline-clock';
 import { shuffleCards } from './shuffle-bag';
 
-export type GameSessionPhase = 'rules' | 'playing' | 'ended';
+export type GameSessionPhase =
+  | 'rules'
+  | 'playing'
+  | 'vote-countdown'
+  | 'vote-result-waiting'
+  | 'challenge-ready'
+  | 'challenge-running'
+  | 'challenge-timeout-waiting'
+  | 'ended';
 export type GameEndReason = 'manual' | 'deck-exhausted';
 
 export interface GameSession {
@@ -11,6 +20,8 @@ export interface GameSession {
   remainingCards: GameCard[];
   currentCard: GameCard | null;
   phase: GameSessionPhase;
+  /** Absolute Unix timestamp in milliseconds. Null when no clock is active. */
+  deadlineAt: number | null;
   cycleNumber: number;
   cardsPlayed: number;
   cardsPlayedInCycle: number;
@@ -27,9 +38,6 @@ export class GameSessionError extends Error {
 function assertAvailability(availability: GameAvailability, selection: ContentSelection): void {
   if (!availability.isPlayable || availability.cards.length < availability.minPlayableCards) {
     throw new GameSessionError('เกมนี้มีจำนวนการ์ดที่เล่นได้ไม่ถึงเกณฑ์ขั้นต่ำ');
-  }
-  if (availability.game.gameType !== 'ผลัดกันเล่น') {
-    throw new GameSessionError('Phase 3 รองรับเฉพาะเกมแบบผลัดกันเล่น');
   }
   if (selection.mode === 'adult' && selection.players !== 'two') {
     throw new GameSessionError('โหมด 18+ รองรับเฉพาะผู้เล่น 2 คน');
@@ -68,18 +76,43 @@ function assertAvailability(availability: GameAvailability, selection: ContentSe
     }
     if (ids.has(card.cardId)) throw new GameSessionError('พบรหัสการ์ดซ้ำในชุดเล่น');
     ids.add(card.cardId);
+
+    if (card.gameType === 'ภารกิจ' && card.hasTimer &&
+      (!Number.isInteger(card.timerSeconds) || card.timerSeconds === null || card.timerSeconds <= 0)
+    ) {
+      throw new GameSessionError('การ์ดภารกิจจับเวลาต้องกำหนด timerSeconds เป็นจำนวนเต็มมากกว่าศูนย์');
+    }
+    if (card.gameType === 'ภารกิจ' && !card.hasTimer && card.timerSeconds !== null) {
+      throw new GameSessionError('การ์ดภารกิจที่ไม่จับเวลาต้องกำหนด timerSeconds เป็น null');
+    }
   }
 }
 
-function drawNext(session: GameSession): GameSession {
+function resolveCardPhase(card: GameCard): GameSessionPhase {
+  if (card.gameType === 'โหวต') return 'vote-countdown';
+  if (card.gameType === 'ภารกิจ') return 'challenge-ready';
+  return 'playing';
+}
+
+function drawNext(session: GameSession, now: number): GameSession {
   const [nextCard, ...remainingCards] = session.remainingCards;
   if (!nextCard) {
-    return { ...session, phase: 'ended', currentCard: null, endReason: 'deck-exhausted' };
+    return {
+      ...session,
+      phase: 'ended',
+      currentCard: null,
+      deadlineAt: null,
+      endReason: 'deck-exhausted',
+    };
   }
 
+  const phase = resolveCardPhase(nextCard);
   return {
     ...session,
-    phase: 'playing',
+    phase,
+    deadlineAt: phase === 'vote-countdown'
+      ? createDeadline(now, VOTE_COUNTDOWN_DURATION_MS)
+      : null,
     remainingCards,
     currentCard: nextCard,
     cardsPlayed: session.cardsPlayed + 1,
@@ -101,6 +134,7 @@ export function createGameSession(
     remainingCards: shuffleCards(availability.cards, random),
     currentCard: null,
     phase: 'rules',
+    deadlineAt: null,
     cycleNumber: 1,
     cardsPlayed: 0,
     cardsPlayedInCycle: 0,
@@ -108,28 +142,44 @@ export function createGameSession(
   };
 }
 
-export function startGameSession(session: GameSession): GameSession {
+export function startGameSession(session: GameSession, now: number = Date.now()): GameSession {
   if (session.phase !== 'rules') {
     throw new GameSessionError('เริ่มเกมได้จากหน้ากติกาก่อนเริ่มเท่านั้น');
   }
-  return drawNext(session);
+  return drawNext(session, now);
+}
+
+function canManuallyAdvance(session: GameSession): boolean {
+  if (!session.currentCard) return false;
+  if (session.phase === 'playing' || session.phase === 'vote-result-waiting' ||
+    session.phase === 'challenge-timeout-waiting') return true;
+  return session.phase === 'challenge-ready' &&
+    session.currentCard.gameType === 'ภารกิจ' &&
+    !session.currentCard.hasTimer;
 }
 
 export function advanceGameSession(
   session: GameSession,
   random: () => number = Math.random,
+  now: number = Date.now(),
 ): GameSession {
-  if (session.phase !== 'playing' || !session.currentCard) {
-    throw new GameSessionError('ไปการ์ดถัดไปได้เฉพาะระหว่างเล่น');
+  if (!canManuallyAdvance(session)) {
+    throw new GameSessionError('ไปการ์ดถัดไปได้เฉพาะเมื่อกลไกปัจจุบันอนุญาตให้กดไปต่อ');
   }
-  if (session.remainingCards.length > 0) return drawNext(session);
+  if (session.remainingCards.length > 0) return drawNext(session, now);
 
   if (session.game.deckExhaustion !== 'reshuffle') {
-    return { ...session, phase: 'ended', currentCard: null, endReason: 'deck-exhausted' };
+    return {
+      ...session,
+      phase: 'ended',
+      currentCard: null,
+      deadlineAt: null,
+      endReason: 'deck-exhausted',
+    };
   }
 
   const nextDeck = shuffleCards(session.cards, random);
-  if (nextDeck.length > 1 && nextDeck[0]?.cardId === session.currentCard.cardId) {
+  if (nextDeck.length > 1 && nextDeck[0]?.cardId === session.currentCard?.cardId) {
     const first = nextDeck[0];
     const second = nextDeck[1];
     if (first && second) {
@@ -143,17 +193,67 @@ export function advanceGameSession(
     remainingCards: nextDeck,
     cycleNumber: session.cycleNumber + 1,
     cardsPlayedInCycle: 0,
-  });
+  }, now);
+}
+
+export function startChallengeTimer(session: GameSession, now: number = Date.now()): GameSession {
+  if (session.phase !== 'challenge-ready' || !session.currentCard ||
+    session.currentCard.gameType !== 'ภารกิจ' || !session.currentCard.hasTimer
+  ) {
+    throw new GameSessionError('เริ่มจับเวลาได้เฉพาะการ์ดภารกิจที่กำหนดให้จับเวลา');
+  }
+  const durationSeconds = session.currentCard.timerSeconds;
+  if (!Number.isInteger(durationSeconds) || durationSeconds === null || durationSeconds <= 0) {
+    throw new GameSessionError('การ์ดภารกิจจับเวลาไม่มีค่า timerSeconds ที่ถูกต้อง');
+  }
+  return {
+    ...session,
+    phase: 'challenge-running',
+    deadlineAt: createDeadline(now, durationSeconds * 1000),
+  };
+}
+
+/**
+ * Reconcile time-based phases against an absolute deadline.
+ * Call this on each UI tick and on browser lifecycle events after returning
+ * from a background tab/app. It never pauses or extends an active timer.
+ */
+export function syncGameSessionTime(session: GameSession, now: number = Date.now()): GameSession {
+  if (session.deadlineAt === null || !isDeadlineReached(session.deadlineAt, now)) {
+    return session;
+  }
+  if (session.phase === 'vote-countdown') {
+    return { ...session, phase: 'vote-result-waiting', deadlineAt: null };
+  }
+  if (session.phase === 'challenge-running') {
+    return { ...session, phase: 'challenge-timeout-waiting', deadlineAt: null };
+  }
+  return session;
+}
+
+export function getGameSessionRemainingSeconds(
+  session: GameSession,
+  now: number = Date.now(),
+): number | null {
+  if (session.deadlineAt === null) return null;
+  return getRemainingSeconds(session.deadlineAt, now);
 }
 
 export function endGameSession(session: GameSession): GameSession {
   if (session.phase === 'ended') return session;
-  return { ...session, phase: 'ended', currentCard: null, endReason: 'manual' };
+  return {
+    ...session,
+    phase: 'ended',
+    currentCard: null,
+    deadlineAt: null,
+    endReason: 'manual',
+  };
 }
 
 export function restartGameSession(
   session: GameSession,
   random: () => number = Math.random,
+  now: number = Date.now(),
 ): GameSession {
   const availability: GameAvailability = {
     game: session.game,
@@ -162,5 +262,5 @@ export function restartGameSession(
     minPlayableCards: session.game.minPlayableCards,
     isPlayable: session.cards.length >= session.game.minPlayableCards,
   };
-  return startGameSession(createGameSession(availability, session.selection, random));
+  return startGameSession(createGameSession(availability, session.selection, random), now);
 }
