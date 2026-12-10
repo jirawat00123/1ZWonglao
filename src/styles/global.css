@@ -60,7 +60,17 @@ button:disabled { cursor: not-allowed; }
   gap: 12px;
   margin-bottom: 16px;
 }
-.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; }
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
 .brand-mark {
   display: grid;
   width: 38px;
@@ -186,6 +196,7 @@ button:disabled { cursor: not-allowed; }
   font-weight: 950;
 }
 .mode-card--adult .mode-symbol { border-color: var(--coral); background: var(--coral); }
+.player-card { justify-content: center; padding-right: 36px; }
 .selection-indicator {
   display: grid;
   width: 23px;
@@ -205,7 +216,6 @@ button:disabled { cursor: not-allowed; }
 .mode-level { margin-top: auto; padding-top: 10px; color: var(--acid); font-size: 0.69rem; font-weight: 900; }
 .mode-card--adult .mode-level { color: var(--coral); }
 
-.player-card { justify-content: center; padding-right: 36px; }
 .player-card.is-selected { border: 3px solid var(--acid); padding: 12px 35px 12px 12px; background: #222719; }
 .player-symbol { margin-bottom: 7px; color: var(--acid); font-size: 1.12rem; font-weight: 950; }
 .player-title { color: var(--text); font-size: 1.02rem; font-weight: 950; letter-spacing: -0.03em; }
@@ -528,10 +538,14 @@ button:disabled { cursor: not-allowed; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    scroll-behavior: auto !important;
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+  :root {
+    scroll-behavior: auto;
+  }
+  :root *,
+  :root *::before,
+  :root *::after {
+    animation-duration: 0.01ms;
+    animation-iteration-count: 1;
+    transition-duration: 0.01ms;
   }
 }

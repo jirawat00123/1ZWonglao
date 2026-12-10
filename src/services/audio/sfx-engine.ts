@@ -76,8 +76,7 @@ export class SfxEngine {
   }
 
   async close(): Promise<void> {
-    if (!this.context) return;
-    await this.context.close();
+    await this.context?.close();
     this.context = null;
   }
 }

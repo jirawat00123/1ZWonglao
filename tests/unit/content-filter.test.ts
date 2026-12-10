@@ -1,15 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { filterCardsForGame, getGameAvailability } from '../../src/domain/content/content-filter';
-import type { ContentBundle, ContentSelection, GameCard } from '../../src/domain/content/types';
+import type { ContentBundle, ContentSelection, GameCard, GameDefinition } from '../../src/domain/content/types';
+
+const testGame: GameDefinition = {
+  gameId: 'GAME-VOTE',
+  name: 'เกมทดสอบ',
+  description: 'ข้อมูลจำลองสำหรับทดสอบ',
+  gameType: 'โหวต',
+  minPlayableCards: 2,
+};
 
 const baseBundle: ContentBundle = {
-  games: [{
-    gameId: 'GAME-VOTE',
-    name: 'เกมทดสอบ',
-    description: 'ข้อมูลจำลองสำหรับทดสอบ',
-    gameType: 'โหวต',
-    minPlayableCards: 2,
-  }],
+  games: [testGame],
   modes: {
     โหมด: [
       {
@@ -34,7 +36,7 @@ const baseBundle: ContentBundle = {
     ],
   },
   intensityLevels: {
-    ระดับความแรง: [1, 2, 3, 4].map((level) => ({ ระดับ: level, ชื่อ: 'ระดับ ' + level, คำอธิบาย: 'คำอธิบาย ' + level })),
+    ระดับความแรง: [1, 2, 3, 4].map((level) => ({ ระดับ: level, ชื่อ: `ระดับ ${level}`, คำอธิบาย: `คำอธิบาย ${level}` })),
   },
   cards: [],
 };
@@ -72,7 +74,7 @@ describe('Content Filtering', () => {
         makeCard({ cardId: 'ADULT', relationships: ['ผู้ใหญ่ 18+'], intensityLevel: 3 }),
       ],
     };
-    expect(filterCardsForGame(bundle, bundle.games[0]!, generalThreePlus).map((card) => card.cardId)).toEqual(['GENERAL']);
+    expect(filterCardsForGame(bundle, testGame, generalThreePlus).map((card) => card.cardId)).toEqual(['GENERAL']);
   });
 
   it('กรองจำนวนผู้เล่น 2 คนตาม minPlayers และ maxPlayers', () => {
@@ -84,7 +86,7 @@ describe('Content Filtering', () => {
       ],
     };
     const selection: ContentSelection = { mode: 'general', players: 'two', device: 'mobile' };
-    expect(filterCardsForGame(bundle, bundle.games[0]!, selection).map((card) => card.cardId)).toEqual(['TWO']);
+    expect(filterCardsForGame(bundle, testGame, selection).map((card) => card.cardId)).toEqual(['TWO']);
   });
 
   it('กลุ่ม 3+ ต้องมี minPlayers ไม่เกิน 3 และ maxPlayers เป็น null', () => {
@@ -96,7 +98,7 @@ describe('Content Filtering', () => {
         makeCard({ cardId: 'MAX-5', minPlayers: 2, maxPlayers: 5 }),
       ],
     };
-    expect(filterCardsForGame(bundle, bundle.games[0]!, generalThreePlus).map((card) => card.cardId)).toEqual(['VALID']);
+    expect(filterCardsForGame(bundle, testGame, generalThreePlus).map((card) => card.cardId)).toEqual(['VALID']);
   });
 
   it('TV ไม่แสดงการ์ดลับ การ์ดส่งมือถือ หรือการ์ดที่ไม่มี tvText', () => {
@@ -110,7 +112,7 @@ describe('Content Filtering', () => {
       ],
     };
     const selection: ContentSelection = { mode: 'general', players: 'three-plus', device: 'tv' };
-    expect(filterCardsForGame(bundle, bundle.games[0]!, selection).map((card) => card.cardId)).toEqual(['VISIBLE']);
+    expect(filterCardsForGame(bundle, testGame, selection).map((card) => card.cardId)).toEqual(['VISIBLE']);
   });
 
   it('โหมด 18+ เลือกเฉพาะความสัมพันธ์และระดับ 3–4', () => {
@@ -122,7 +124,7 @@ describe('Content Filtering', () => {
       ],
     };
     const selection: ContentSelection = { mode: 'adult', players: 'two', device: 'mobile' };
-    expect(filterCardsForGame(bundle, bundle.games[0]!, selection).map((card) => card.cardId)).toEqual(['ADULT']);
+    expect(filterCardsForGame(bundle, testGame, selection).map((card) => card.cardId)).toEqual(['ADULT']);
   });
 
   it('นับการ์ดหลังกรองครบและเปรียบเทียบกับ minPlayableCards', () => {
