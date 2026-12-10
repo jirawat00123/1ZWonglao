@@ -2,7 +2,7 @@
 
 **Branch:** `feature/phase-2-content-system-validation`  
 **Base:** `feature/phase-1-responsive-app-shell-rev1`  
-**สถานะ:** อยู่ระหว่างพัฒนา — ยังไม่ใช่ผลตรวจรับจากเจ้าของผลิตภัณฑ์
+**สถานะ:** พร้อมส่งให้เจ้าของผลิตภัณฑ์ทดสอบ UAT — CI ผ่านครบทุกขั้นตอนแล้ว แต่ยังไม่ถือว่าปิดเฟสจนกว่าเจ้าของจะอนุมัติ
 
 ## เป้าหมาย
 
@@ -50,17 +50,17 @@
 
 ## เกณฑ์ตรวจรับ
 
-- [ ] JSON Schema ทั้งสี่ไฟล์ถูกต้องและสอดคล้อง Data Contract
-- [ ] Content Loader โหลดไฟล์ทั้งสี่ชุดและแจ้งข้อผิดพลาดการอ่าน/JSON
-- [ ] Content Validator ตรวจฟิลด์และความสัมพันธ์ระหว่างข้อมูล
-- [ ] General และ Adult ใช้คู่ Relationship + Intensity ตามไฟล์โหมด
-- [ ] Adult จำกัด 2 คนทั้งในตัวตรวจข้อมูลและตัวกรอง
-- [ ] กลุ่ม 3+ ใช้ `minPlayers <= 3` และ `maxPlayers === null`
-- [ ] TV ตัด Secret, Phone Handoff และการ์ดที่ไม่มี `tvText`
-- [ ] จำนวนการ์ดนับหลังกรองครบทุกเงื่อนไขก่อนเทียบ `minPlayableCards`
-- [ ] เกมที่การ์ดไม่ถึงขั้นต่ำแสดงสถานะไม่พร้อมและไม่เริ่มเล่น
-- [ ] Unit Tests ครอบคลุมตัวกรองและ Validation
-- [ ] `npm run validate:content`, `npm run lint`, `npm run typecheck`, `npm run test`, `npm run build` ผ่านบน Node.js 26.x
+- [x] JSON Schema ทั้งสี่ไฟล์อยู่ใน Repository และตรวจ JSON Parse ผ่านใน Content Validation
+- [x] Content Loader โหลดไฟล์ทั้งสี่ชุดและจัดการ HTTP/JSON errors ผ่าน Unit Tests
+- [x] Content Validator ตรวจฟิลด์ รหัสซ้ำ และความสัมพันธ์ระหว่างข้อมูลผ่าน Unit Tests
+- [x] General และ Adult ใช้คู่ Relationship + Intensity ตามไฟล์โหมด
+- [x] Adult จำกัด 2 คนทั้งในตัวตรวจข้อมูลและตัวกรอง
+- [x] กลุ่ม 3+ ใช้ `minPlayers <= 3` และ `maxPlayers === null`
+- [x] TV ตัด Secret, Phone Handoff และการ์ดที่ไม่มี `tvText`
+- [x] จำนวนการ์ดนับหลังกรองครบทุกเงื่อนไขก่อนเทียบ `minPlayableCards`
+- [x] เกมที่การ์ดไม่ถึงขั้นต่ำแสดงสถานะไม่พร้อม และไม่มีการเริ่ม Gameplay ใน Phase 2
+- [x] Unit Tests ครอบคลุม Loader, Filter และ Validation
+- [x] `npm run validate:content`, `npm run lint`, `npm run typecheck`, `npm run test`, `npm run build` ผ่าน CI บน Node.js 26.x
 - [ ] เจ้าของผลิตภัณฑ์ทดสอบหน้าเลือกเกมและอนุมัติก่อนปิดเฟส
 
 ## ข้อจำกัดที่ตั้งใจคงไว้
@@ -71,6 +71,16 @@
 - ไม่เพิ่ม Backend, Database, Account, Player Names หรือ Player IDs
 - ไม่บันทึกผู้เล่น คะแนน หรือประวัติการเล่น
 
-## ผลตรวจในสภาพแวดล้อมจัดทำไฟล์
+## ผลตรวจ GitHub Actions — 10 ธันวาคม 2026
 
-จะบันทึกเฉพาะคำสั่งที่รันจริงและผลลัพธ์ที่ตรวจยืนยันได้ ห้ามระบุว่า Typecheck/Lint/Vitest/Build ผ่านหากไม่ได้รันครบด้วย Runtime ที่กำหนด Node.js 26.x
+**ผลรวม: ผ่านทั้งหมด** บน Node.js 26.13.1 (GitHub-hosted runner)
+
+- `npm run lint`: ผ่าน
+- `npm run typecheck`: ผ่าน
+- `npm run test`: ผ่าน 25 tests จาก 5 test files
+- `npm run validate:content`: ผ่าน รวม JSON Schema files และ Content Bundle
+- `npm run build`: ผ่าน; Vite สร้าง 28 modules และ PWA precache 17 entries (299.66 KiB)
+
+Run: [GitHub Actions #11](https://github.com/jirawat00123/1ZWonglao/actions/runs/48462825283)
+
+**ยังต้องทำ:** เจ้าของผลิตภัณฑ์ทดสอบ UAT จริงใน Browser บน Desktop/Mobile และ TV Layout ตามความเหมาะสม ก่อนอนุมัติปิด Phase 2

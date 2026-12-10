@@ -394,7 +394,7 @@ export function App() {
             <div className="games-heading">
               <p className="eyebrow"><span className="eyebrow-mark" /> พร้อมเริ่มความสนุก</p>
               <h1 id="games-title">เลือกเกมที่อยากเล่น</h1>
-              <p>เลือกเกมแล้วเริ่มเล่นได้ทันที</p>
+              <p>ตรวจสอบเกมที่พร้อมเล่นตามโหมด จำนวนผู้เล่น และอุปกรณ์</p>
             </div>
 
             <section className="selection-summary" aria-label="ตัวเลือกปัจจุบัน">
