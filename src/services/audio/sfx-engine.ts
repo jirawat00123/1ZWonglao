@@ -2,6 +2,16 @@ import { devLog } from '../debug/dev-logger';
 
 export type SfxName = 'tap' | 'tick' | 'reveal' | 'impact' | 'start' | 'timeout' | 'celebrate';
 
+export const SFX_EVENT_SOUND_MAP = {
+  selection: 'tap',
+  cardOpened: 'reveal',
+  voteCountdown: 'tick',
+  voteResult: 'impact',
+  challengeTimerStarted: 'start',
+  challengeTimeout: 'timeout',
+  gameEnded: 'celebrate',
+} as const satisfies Record<string, SfxName>;
+
 type Tone = { frequency: number; duration: number; delay?: number; type?: OscillatorType; level?: number };
 
 const SOUND_MAP: Record<SfxName, Tone[]> = {
