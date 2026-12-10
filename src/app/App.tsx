@@ -6,7 +6,7 @@ import {
   savePreferences,
   type AppPreferences,
 } from '../services/preferences/preferences';
-import { sfxEngine, type SfxName } from '../services/audio/sfx-engine';
+import { sfxEngine, SFX_EVENT_SOUND_MAP, type SfxName } from '../services/audio/sfx-engine';
 import { hapticsAdapter, type HapticsEvent } from '../services/haptics/haptics-adapter';
 import { screenWakeLock } from '../services/wake-lock/screen-wake-lock';
 import { fullscreenController } from '../services/fullscreen/fullscreen-controller';
@@ -149,6 +149,22 @@ export function App() {
     document.addEventListener('fullscreenchange', onFullscreenChange);
     return () => document.removeEventListener('fullscreenchange', onFullscreenChange);
   }, [displayMode]);
+
+  useEffect(() => {
+    if (screen !== 'playing' || !preferences.sfxEnabled) return;
+
+    const resumeAudio = () => {
+      if (document.visibilityState === 'visible') {
+        void sfxEngine.unlock();
+      }
+    };
+    document.addEventListener('visibilitychange', resumeAudio);
+    window.addEventListener('pageshow', resumeAudio);
+    return () => {
+      document.removeEventListener('visibilitychange', resumeAudio);
+      window.removeEventListener('pageshow', resumeAudio);
+    };
+  }, [screen, preferences.sfxEnabled]);
 
   useEffect(() => {
     if (screen !== 'playing') {
@@ -312,7 +328,7 @@ export function App() {
   }
 
   async function playTap(): Promise<void> {
-    await playSfxFromGesture('tap');
+    await playSfxFromGesture(SFX_EVENT_SOUND_MAP.selection);
   }
 
   function updatePreference(next: AppPreferences): void {
@@ -387,7 +403,7 @@ export function App() {
     if (!gameSession) return;
     try {
       setGameSession(startChallengeTimer(gameSession));
-      void playSfxFromGesture('start');
+      void playSfxFromGesture(SFX_EVENT_SOUND_MAP.challengeTimerStarted);
       playHaptics('start-timer');
     } catch (error) {
       devLog.warn('เริ่มจับเวลา Challenge ไม่สำเร็จ', { error });
@@ -401,7 +417,7 @@ export function App() {
       setGameSession(next);
       if (next.phase === 'ended') {
         setScreen('ended');
-        playPreparedSfx('celebrate');
+        playPreparedSfx(SFX_EVENT_SOUND_MAP.gameEnded);
         playHaptics('game-end');
       }
     } catch (error) {
@@ -413,7 +429,7 @@ export function App() {
     if (!gameSession) return;
     setGameSession(endGameSession(gameSession));
     setScreen('ended');
-    playPreparedSfx('celebrate');
+    playPreparedSfx(SFX_EVENT_SOUND_MAP.gameEnded);
     playHaptics('game-end');
   }
 
@@ -447,7 +463,7 @@ export function App() {
       devLog.warn('ทดสอบเสียงเอฟเฟกต์ไม่ได้: เบราว์เซอร์ไม่อนุญาตให้เริ่มระบบเสียง');
       return;
     }
-    sfxEngine.play('reveal', preferences.sfxVolume);
+    sfxEngine.play(SFX_EVENT_SOUND_MAP.cardOpened, preferences.sfxVolume);
     setSettingsFeedback('sfx-ok');
   }
 
@@ -505,7 +521,7 @@ export function App() {
                 updatePreference(next);
                 if (next.sfxEnabled) {
                   const unlocked = await sfxEngine.unlock();
-                  if (unlocked) sfxEngine.play('tap', next.sfxVolume);
+                  if (unlocked) sfxEngine.play(SFX_EVENT_SOUND_MAP.selection, next.sfxVolume);
                 }
               }}
               title={preferences.sfxEnabled ? 'ปิดเสียงเอฟเฟกต์' : 'เปิดเสียงเอฟเฟกต์'}
