@@ -1,19 +1,26 @@
 import { devLog } from '../debug/dev-logger';
 
-export const PREFERENCES_KEY = '1zwonglao:preferences:v1';
+export const PREFERENCES_KEY = '1zwonglao:preferences:v2';
+export const LEGACY_PREFERENCES_KEY = '1zwonglao:preferences:v1';
 
 export type AppPreferences = {
   sfxEnabled: boolean;
   sfxVolume: number;
   hapticsEnabled: boolean;
+  reducedMotion: boolean;
 };
 
-type PreferenceStorage = Pick<Storage, 'getItem' | 'setItem'>;
+type PreferenceStorage = {
+  getItem(key: string): string | null;
+  setItem(key: string, value: string): void;
+  removeItem?(key: string): void;
+};
 
 export const DEFAULT_PREFERENCES: AppPreferences = {
   sfxEnabled: true,
   sfxVolume: 0.65,
   hapticsEnabled: true,
+  reducedMotion: false,
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -24,11 +31,12 @@ export function sanitisePreferences(value: unknown): AppPreferences | null {
   if (!isRecord(value)) return null;
 
   const { sfxEnabled, sfxVolume, hapticsEnabled } = value;
+  const reducedMotion = value.reducedMotion ?? false;
   if (typeof sfxEnabled !== 'boolean' || typeof hapticsEnabled !== 'boolean') return null;
   if (typeof sfxVolume !== 'number' || !Number.isFinite(sfxVolume)) return null;
-  if (sfxVolume < 0 || sfxVolume > 1) return null;
+  if (sfxVolume < 0 || sfxVolume > 1 || typeof reducedMotion !== 'boolean') return null;
 
-  return { sfxEnabled, sfxVolume, hapticsEnabled };
+  return { sfxEnabled, sfxVolume, hapticsEnabled, reducedMotion };
 }
 
 function getBrowserStorage(): PreferenceStorage | undefined {
@@ -40,22 +48,43 @@ function getBrowserStorage(): PreferenceStorage | undefined {
   }
 }
 
+function parsePreferences(raw: string, sourceKey: string): AppPreferences | null {
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    const preferences = sanitisePreferences(parsed);
+    if (!preferences) devLog.warn(`ค่าตั้งค่าใน ${sourceKey} ไม่ถูกต้อง`);
+    return preferences;
+  } catch (error) {
+    devLog.error(`อ่านค่าตั้งค่าใน ${sourceKey} ไม่สำเร็จ`, { error });
+    return null;
+  }
+}
+
 export function loadPreferences(storage = getBrowserStorage()): AppPreferences {
   if (!storage) return { ...DEFAULT_PREFERENCES };
 
   try {
-    const saved = storage.getItem(PREFERENCES_KEY);
-    if (!saved) return { ...DEFAULT_PREFERENCES };
-
-    const parsed: unknown = JSON.parse(saved);
-    const preferences = sanitisePreferences(parsed);
-    if (!preferences) {
-      devLog.warn('ค่าตั้งค่า SFX/Haptics ไม่ถูกต้อง: กลับไปใช้ค่าเริ่มต้น');
-      return { ...DEFAULT_PREFERENCES };
+    const current = storage.getItem(PREFERENCES_KEY);
+    if (current !== null) {
+      return parsePreferences(current, PREFERENCES_KEY) ?? { ...DEFAULT_PREFERENCES };
     }
-    return preferences;
+
+    const legacy = storage.getItem(LEGACY_PREFERENCES_KEY);
+    if (legacy === null) return { ...DEFAULT_PREFERENCES };
+
+    const migrated = parsePreferences(legacy, LEGACY_PREFERENCES_KEY);
+    if (!migrated) return { ...DEFAULT_PREFERENCES };
+
+    if (savePreferences(migrated, storage)) {
+      try {
+        storage.removeItem?.(LEGACY_PREFERENCES_KEY);
+      } catch (error) {
+        devLog.warn('ย้ายค่าตั้งค่าเป็นเวอร์ชันใหม่แล้ว แต่ลบข้อมูลเวอร์ชันเดิมไม่สำเร็จ', { error });
+      }
+    }
+    return migrated;
   } catch (error) {
-    devLog.error('อ่านค่าตั้งค่า SFX/Haptics ไม่สำเร็จ: กลับไปใช้ค่าเริ่มต้น', { error });
+    devLog.error('อ่านค่าตั้งค่า SFX/Haptics/Reduced Motion ไม่สำเร็จ: กลับไปใช้ค่าเริ่มต้น', { error });
     return { ...DEFAULT_PREFERENCES };
   }
 }
@@ -75,7 +104,7 @@ export function savePreferences(
     storage.setItem(PREFERENCES_KEY, JSON.stringify(valid));
     return true;
   } catch (error) {
-    devLog.error('บันทึกค่าตั้งค่า SFX/Haptics ไม่สำเร็จ', { error });
+    devLog.error('บันทึกค่าตั้งค่า SFX/Haptics/Reduced Motion ไม่สำเร็จ', { error });
     return false;
   }
 }
