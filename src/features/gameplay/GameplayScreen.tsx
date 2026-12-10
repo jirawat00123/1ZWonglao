@@ -1,9 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent, PointerEvent } from 'react';
 import type { DeviceMode } from '../../domain/content/types';
+import type { HapticsEvent } from '../../services/haptics/haptics-adapter';
+import type { SfxName } from '../../services/audio/sfx-engine';
 import {
   getGameSessionRemainingSeconds,
   type GameSession,
+  type GameSessionPhase,
 } from '../../domain/game-engine/game-session';
 import './gameplay.css';
 
@@ -19,6 +22,8 @@ interface GameplayScreenProps {
   onRestart: () => void;
   onOtherGame: () => void;
   onHome: () => void;
+  onPlaySfx: (name: SfxName) => void;
+  onPlayHaptics: (event: HapticsEvent) => void;
 }
 
 interface SecretCardContentProps {
@@ -98,9 +103,16 @@ export function GameplayScreen({
   onRestart,
   onOtherGame,
   onHome,
+  onPlaySfx,
+  onPlayHaptics,
 }: GameplayScreenProps) {
   const [endConfirmationOpen, setEndConfirmationOpen] = useState(false);
   const [clockNow, setClockNow] = useState(() => Date.now());
+  const previousCardIdRef = useRef<string | null>(null);
+  const lastVoteTickRef = useRef<string | null>(null);
+  const previousPhaseRef = useRef<GameSessionPhase | null>(null);
+  const endGameTriggerRef = useRef<HTMLButtonElement>(null);
+  const endConfirmationFirstButtonRef = useRef<HTMLButtonElement>(null);
   const card = session.currentCard;
   const isSecret = card?.isSecret === true;
   const instruction = card
@@ -108,6 +120,91 @@ export function GameplayScreen({
     : '';
   const remainingSeconds = getGameSessionRemainingSeconds(session, clockNow);
   const isTimedChallenge = card?.gameType === 'ภารกิจ' && card.hasTimer;
+
+  useEffect(() => {
+    const cardId = card?.cardId ?? null;
+    if (cardId && cardId !== previousCardIdRef.current) {
+      previousCardIdRef.current = cardId;
+      onPlaySfx('reveal');
+      onPlayHaptics('reveal');
+    } else if (!cardId) {
+      previousCardIdRef.current = null;
+    }
+  }, [card?.cardId, onPlaySfx, onPlayHaptics]);
+
+  useEffect(() => {
+    if (session.phase !== 'vote-countdown' || remainingSeconds === null || !card) {
+      lastVoteTickRef.current = null;
+      return;
+    }
+    const tickKey = `${card.cardId}:${remainingSeconds}`;
+    if (lastVoteTickRef.current === tickKey) return;
+    lastVoteTickRef.current = tickKey;
+    onPlaySfx('tick');
+    onPlayHaptics('countdown');
+  }, [session.phase, remainingSeconds, card, onPlaySfx, onPlayHaptics]);
+
+  useEffect(() => {
+    const previousPhase = previousPhaseRef.current;
+    if (session.phase !== previousPhase) {
+      if (session.phase === 'vote-result-waiting') {
+        onPlaySfx('impact');
+        onPlayHaptics('vote-result');
+      } else if (session.phase === 'challenge-timeout-waiting') {
+        onPlaySfx('timeout');
+        onPlayHaptics('timeout');
+      }
+      previousPhaseRef.current = session.phase;
+    }
+  }, [session.phase, onPlaySfx, onPlayHaptics]);
+
+  useEffect(() => {
+    if (!endConfirmationOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    endConfirmationFirstButtonRef.current?.focus();
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (['Escape', 'Back', 'BrowserBack', 'GoBack'].includes(event.key)) {
+        setEndConfirmationOpen(false);
+        window.setTimeout(() => endGameTriggerRef.current?.focus(), 0);
+        event.preventDefault();
+        return;
+      }
+      if (event.key !== 'Tab') return;
+      const focusable = Array.from(document.querySelectorAll<HTMLElement>(
+        '.game-confirm-dialog button:not(:disabled)',
+      ));
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (!first || !last) return;
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [endConfirmationOpen]);
+
+  useEffect(() => {
+    const onTvBack = () => {
+      if (endConfirmationOpen) {
+        setEndConfirmationOpen(false);
+        window.setTimeout(() => endGameTriggerRef.current?.focus(), 0);
+      } else {
+        setEndConfirmationOpen(true);
+      }
+    };
+    window.addEventListener('zwonglao:tv-back', onTvBack);
+    return () => window.removeEventListener('zwonglao:tv-back', onTvBack);
+  }, [endConfirmationOpen]);
 
   useEffect(() => {
     if (session.deadlineAt === null) return;
@@ -213,7 +310,7 @@ export function GameplayScreen({
           <p className="playing-game-name">{session.game.name}</p>
           <p className="playing-progress">ชุดที่ {session.cycleNumber} · การ์ด {session.cardsPlayedInCycle}/{session.cards.length}</p>
         </div>
-        <button className="end-game-button" type="button" onClick={() => setEndConfirmationOpen(true)}>จบเกม</button>
+        <button ref={endGameTriggerRef} className="end-game-button" type="button" onClick={() => setEndConfirmationOpen(true)}>จบเกม</button>
       </div>
 
       {isDevPreview ? <p className="dev-preview-label">DEV PREVIEW · ข้อมูลจำลอง ไม่ใช่เกมจริง</p> : null}
@@ -307,7 +404,7 @@ export function GameplayScreen({
             <h2 id="end-confirm-title">ต้องการจบเกมหรือไม่?</h2>
             <p>การจบเกมจะสิ้นสุดชุดการเล่นปัจจุบัน</p>
             <div className="game-confirm-actions">
-              <button className="game-secondary-button" type="button" onClick={() => setEndConfirmationOpen(false)}>เล่นต่อ</button>
+              <button ref={endConfirmationFirstButtonRef} className="game-secondary-button" type="button" onClick={() => { setEndConfirmationOpen(false); window.setTimeout(() => endGameTriggerRef.current?.focus(), 0); }}>เล่นต่อ</button>
               <button className="game-danger-button" type="button" onClick={() => { setEndConfirmationOpen(false); onEnd(); }}>ยืนยันจบเกม</button>
             </div>
           </section>
