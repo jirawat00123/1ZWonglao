@@ -197,7 +197,7 @@ export function GameplayScreen({
             <p>การจบเกมจะสิ้นสุดชุดการเล่นปัจจุบัน</p>
             <div className="game-confirm-actions">
               <button className="game-secondary-button" type="button" onClick={() => setEndConfirmationOpen(false)}>เล่นต่อ</button>
-              <button className="game-danger-button" type="button" onClick={onEnd}>ยืนยันจบเกม</button>
+              <button className="game-danger-button" type="button" onClick={() => { setEndConfirmationOpen(false); onEnd(); }}>ยืนยันจบเกม</button>
             </div>
           </section>
         </div>
