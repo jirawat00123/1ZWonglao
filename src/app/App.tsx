@@ -22,7 +22,7 @@ import {
   type GameSession,
 } from '../domain/game-engine/game-session';
 import { GameplayScreen } from '../features/gameplay/GameplayScreen';
-import { buildDevPreviewAvailability } from '../features/gameplay/dev-preview';
+import { buildDevPreviewAvailability, type DevPreviewMechanic } from '../features/gameplay/dev-preview';
 import {
   canContinueToGames,
   canSelectPlayerGroup,
@@ -221,11 +221,11 @@ export function App() {
     }
   }
 
-  function openDevPreview(): void {
+  function openDevPreview(mechanic: DevPreviewMechanic = 'turn-based'): void {
     if (!import.meta.env.DEV || !catalogBundle || !selectedMode || !selectedPlayers) return;
     try {
       const selection: ContentSelection = { mode: selectedMode, players: selectedPlayers, device: displayMode };
-      openGameSession(buildDevPreviewAvailability(catalogBundle, selection), true);
+      openGameSession(buildDevPreviewAvailability(catalogBundle, selection, mechanic), true);
     } catch (error) {
       devLog.warn('สร้างข้อมูลจำลองสำหรับทดสอบ Engine ไม่สำเร็จ', { error });
     }
@@ -533,8 +533,13 @@ export function App() {
                 <button className="secondary-button" type="button" onClick={goHome}>กลับไปหน้าแรก</button>
                 {import.meta.env.DEV ? (
                   <div className="dev-preview-box">
-                    <p>Developer Preview เท่านั้น · ใช้ข้อมูลจำลองจาก Source Code ไม่ได้เพิ่มเกมหรือการ์ดลง Production Data</p>
-                    <button className="dev-preview-button" type="button" onClick={openDevPreview}>ทดลอง Core Game Engine ด้วยข้อมูลจำลอง</button>
+                    <p>Developer Preview เท่านั้น · ข้อมูลจำลองจาก Source Code ไม่ได้เพิ่มเกมหรือการ์ดลง Production Data</p>
+                    <div className="dev-preview-actions">
+                      <button className="dev-preview-button" type="button" onClick={() => openDevPreview('turn-based')}>ทดลองผลัดกันเล่นและการ์ดลับ</button>
+                      <button className="dev-preview-button" type="button" onClick={() => openDevPreview('vote')}>ทดลอง Group Vote</button>
+                      <button className="dev-preview-button" type="button" onClick={() => openDevPreview('challenge-general')}>ทดลอง Challenge ทั่วไป</button>
+                      <button className="dev-preview-button" type="button" onClick={() => openDevPreview('challenge-timer')}>ทดลอง Challenge Timer</button>
+                    </div>
                   </div>
                 ) : null}
               </div>
@@ -578,8 +583,13 @@ export function App() {
 
             {catalogStatus === 'loaded' && catalogAvailability.length > 0 && import.meta.env.DEV ? (
               <div className="dev-preview-box">
-                <p>Developer Preview เท่านั้น · ข้อมูลจำลองไม่ถูกบันทึกลงคลังเกมจริง</p>
-                <button className="dev-preview-button" type="button" onClick={openDevPreview}>ทดลอง Core Game Engine ด้วยข้อมูลจำลอง</button>
+                <p>Developer Preview เท่านั้น · ข้อมูลจำลองจาก Source Code ไม่ได้เพิ่มเกมหรือการ์ดลง Production Data</p>
+                <div className="dev-preview-actions">
+                  <button className="dev-preview-button" type="button" onClick={() => openDevPreview('turn-based')}>ทดลองผลัดกันเล่นและการ์ดลับ</button>
+                  <button className="dev-preview-button" type="button" onClick={() => openDevPreview('vote')}>ทดลอง Group Vote</button>
+                  <button className="dev-preview-button" type="button" onClick={() => openDevPreview('challenge-general')}>ทดลอง Challenge ทั่วไป</button>
+                  <button className="dev-preview-button" type="button" onClick={() => openDevPreview('challenge-timer')}>ทดลอง Challenge Timer</button>
+                </div>
               </div>
             ) : null}
           </section>
