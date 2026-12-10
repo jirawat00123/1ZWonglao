@@ -2,7 +2,7 @@
 
 **Branch:** `feature/phase-2-content-system-validation`  
 **Base:** `feature/phase-1-responsive-app-shell-rev1`  
-**สถานะ:** พร้อมส่งให้เจ้าของผลิตภัณฑ์ทดสอบ UAT — CI ผ่านครบทุกขั้นตอนแล้ว แต่ยังไม่ถือว่าปิดเฟสจนกว่าเจ้าของจะอนุมัติ
+**สถานะ:** UAT ผ่านแล้ว — รอเจ้าของผลิตภัณฑ์อนุมัติปิด Phase 2 (ยังไม่ Merge เข้า `main`)
 
 ## เป้าหมาย
 
@@ -61,7 +61,23 @@
 - [x] เกมที่การ์ดไม่ถึงขั้นต่ำแสดงสถานะไม่พร้อม และไม่มีการเริ่ม Gameplay ใน Phase 2
 - [x] Unit Tests ครอบคลุม Loader, Filter และ Validation
 - [x] `npm run validate:content`, `npm run lint`, `npm run typecheck`, `npm run test`, `npm run build` ผ่าน CI บน Node.js 26.x
-- [ ] เจ้าของผลิตภัณฑ์ทดสอบหน้าเลือกเกมและอนุมัติก่อนปิดเฟส
+- [x] เจ้าของผลิตภัณฑ์ทดสอบ UAT หน้าเลือกโหมด จำนวนผู้เล่น คลังเกมว่าง และรูปแบบหน้าจอ Desktop/Mobile/TV ผ่านแล้ว — 10 ธันวาคม 2026
+- [ ] เจ้าของผลิตภัณฑ์อนุมัติปิด Phase 2
+
+## บันทึก UAT — 10 ธันวาคม 2026
+
+เจ้าของผลิตภัณฑ์ยืนยันว่า **ผ่านหมด** หลัง Clone Branch, ติดตั้ง Dependencies และเปิด Vite Development Server บนเครื่องทดสอบ
+
+รายการที่ยืนยันผ่าน:
+- หน้าแรกและการเลือกโหมด
+- General เลือกกลุ่ม 3 คนขึ้นไปและไปยังหน้าเลือกเกมได้
+- Adult บังคับจำนวนผู้เล่นเป็น 2 คน
+- หน้าเลือกเกมแสดงสถานะคลังเกมว่างได้ถูกต้อง ขณะยังไม่มี Game/Content Pack ที่อนุมัติ
+- การสลับรูปแบบ Mobile และ TV Layout
+
+### หมายเหตุ Console Log
+
+พบข้อความ `กำลังโหลดคลังเกม {attempt: 1}` ปรากฏสองครั้งใน Vite Development Mode โดยตรวจสอบแล้วว่าเป็นพฤติกรรมที่คาดหมายจาก React `StrictMode` ซึ่งครอบ `App` ใน `src/main.tsx` และทำให้ Effect ถูกเรียกซ้ำเพื่อช่วยตรวจจับปัญหาระหว่างพัฒนา ไม่ใช่การ Retry, ไม่ใช่ Error และไม่ใช่หลักฐานว่าการโหลดล้มเหลว จึงไม่มีการแก้โค้ดหรือปิด `StrictMode` จากเหตุการณ์นี้
 
 ## ข้อจำกัดที่ตั้งใจคงไว้
 
@@ -79,8 +95,8 @@
 - `npm run typecheck`: ผ่าน
 - `npm run test`: ผ่าน 25 tests จาก 5 test files
 - `npm run validate:content`: ผ่าน รวม JSON Schema files และ Content Bundle
-- `npm run build`: ผ่าน; Vite สร้าง 28 modules และ PWA precache 17 entries (299.66 KiB)
+- `npm run build`: ผ่าน; Vite สร้าง 28 modules และ PWA precache 17 entries (299.72 KiB)
 
-Run: [GitHub Actions #11](https://github.com/jirawat00123/1ZWonglao/actions/runs/48462825283)
+Run: [GitHub Actions #12](https://github.com/jirawat00123/1ZWonglao/actions/runs/48463027669)
 
-**ยังต้องทำ:** เจ้าของผลิตภัณฑ์ทดสอบ UAT จริงใน Browser บน Desktop/Mobile และ TV Layout ตามความเหมาะสม ก่อนอนุมัติปิด Phase 2
+**สถานะถัดไป:** รอเจ้าของผลิตภัณฑ์อนุมัติปิด Phase 2 ก่อนเริ่มขั้นตอนปิดเฟสหรือ Merge ใด ๆ
