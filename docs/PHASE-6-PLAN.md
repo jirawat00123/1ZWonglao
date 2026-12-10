@@ -2,7 +2,7 @@
 
 **Branch:** `feature/phase-6-production-content-packs`  
 **Base:** `feature/phase-5-game-feel-device-integration`  
-**Status:** Draft — Phase 6 has started with planning and contract review. Production content implementation is blocked pending Product Owner decisions and sample approval.  
+**Status:** Draft — Phase 6 planning is active. Confirmed Product Owner decisions are recorded in [PHASE-6-OWNER-DECISIONS.md](./PHASE-6-OWNER-DECISIONS.md). Production content remains blocked until each game's specification and samples are approved.  
 **Date started:** 10 December 2026
 
 > This branch is based on the formally closed Phase 5 branch. Do not merge into `main`, open a PR, or create a release tag without separate Product Owner approval.
@@ -101,6 +101,8 @@ Preserve the accepted Phase 5 SFX, Haptics, Fullscreen, Wake Lock, TV Controls, 
 - Record real Smart TV / remote testing as not tested unless actual hardware is available.
 
 ## 4. Owner decisions required before Production Content
+
+> This section is the original decision checklist. The confirmed responses and the remaining open decisions are maintained in [PHASE-6-OWNER-DECISIONS.md](./PHASE-6-OWNER-DECISIONS.md), which takes precedence wherever the two documents differ.
 
 The following decisions remain open. No full content pack is authorized until these are answered and representative samples are approved.
 
