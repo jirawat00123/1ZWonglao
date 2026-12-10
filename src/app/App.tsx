@@ -225,7 +225,9 @@ export function App() {
           setScreen('home');
           event.preventDefault();
         } else if (screen === 'rules') {
-          chooseAnotherGame();
+          setGameSession(null);
+          setIsDevPreview(false);
+          setScreen('games');
           event.preventDefault();
         } else if (screen === 'playing') {
           window.dispatchEvent(new Event('zwonglao:tv-back'));
@@ -239,7 +241,7 @@ export function App() {
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [displayMode, screen, settingsOpen, chooseAnotherGame]);
+  }, [displayMode, screen, settingsOpen]);
 
   useEffect(() => {
     if (!settingsOpen) return;
