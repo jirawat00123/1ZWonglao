@@ -164,7 +164,7 @@ export function GameplayScreen({
     document.body.style.overflow = 'hidden';
     endConfirmationFirstButtonRef.current?.focus();
 
-    const onKeyDown = (event: KeyboardEvent) => {
+    const onKeyDown = (event: globalThis.KeyboardEvent) => {
       if (['Escape', 'Back', 'BrowserBack', 'GoBack'].includes(event.key)) {
         setEndConfirmationOpen(false);
         window.setTimeout(() => endGameTriggerRef.current?.focus(), 0);
