@@ -2,7 +2,7 @@
 
 **Branch:** `feature/phase-3-core-game-engine`  
 **Base:** `feature/phase-2-content-system-validation`  
-**สถานะ:** พร้อมส่ง UAT หลัง CI ผ่าน — รอเจ้าของผลิตภัณฑ์ทดสอบและอนุมัติ (ยังไม่ Merge เข้า `main`)
+**สถานะ:** UAT ผ่าน — รอเจ้าของผลิตภัณฑ์อนุมัติปิด Phase 3 (ยังไม่ Merge เข้า `main`)
 
 ## เป้าหมาย
 
@@ -69,7 +69,7 @@ Vote และ Challenge คงเป็นงาน Phase 4 ตาม Developme
 - [x] เกม Vote/Challenge ไม่เริ่มใน Phase 3 และแสดงว่ารอ Phase 4
 - [x] Developer Preview ใช้ข้อมูลจำลองเท่านั้น และไม่แก้ Production JSON
 - [x] CI: lint, typecheck, unit tests, content validation และ production build — ผ่านครบบน Node.js 26.13.1
-- [ ] เจ้าของผลิตภัณฑ์ทดสอบ UAT บน Browser/มือถือ/TV Layout และอนุมัติก่อนปิดเฟส
+- [x] เจ้าของผลิตภัณฑ์รายงานผล UAT ผ่าน รวมถึงทดสอบ Secret Card กดค้างบน Desktop หลังแก้ไขแล้ว
 
 ## บันทึกผล UAT และการแก้ไข Desktop Secret Card — 10 ธันวาคม 2026
 
@@ -86,7 +86,7 @@ Vote และ Challenge คงเป็นงาน Phase 4 ตาม Developme
 Run: [GitHub Actions #20](https://github.com/jirawat00123/1ZWonglao/actions/runs/48466979364)  
 Commit แก้ไข: `807e0e8`
 
-**สถานะ UAT:** การทดสอบ Desktop Secret Card หลังติดตั้ง commit แก้ไขยังรอเจ้าของผลิตภัณฑ์ยืนยัน จึงยังไม่ถือว่า UAT ของรายการนี้ผ่านแล้ว
+**ผล UAT ล่าสุด:** 10 ธันวาคม 2026 เจ้าของผลิตภัณฑ์ยืนยันว่า Desktop Secret Card ผ่านแล้ว หลังติดตั้ง commit แก้ไข ถือว่าประเด็นค้างจาก UAT รอบก่อนปิดได้ และ UAT ของ Phase 3 ผ่านตามรายงานเจ้าของผลิตภัณฑ์
 
 ## แผนทดสอบ UAT
 
@@ -114,7 +114,12 @@ Commit แก้ไข: `807e0e8`
 
 Run: [GitHub Actions #18](https://github.com/jirawat00123/1ZWonglao/actions/runs/48465738046)
 
-**สถานะถัดไป:** ส่งให้เจ้าของผลิตภัณฑ์ทดสอบ UAT บนเครื่องจริง ก่อนปิด Phase 3
+
+**ผลตรวจ CI ล่าสุดก่อนบันทึกผล UAT:** GitHub Actions #21 ผ่านครบทุกขั้นตอนบน Node.js 26.13.1  
+Run: [GitHub Actions #21](https://github.com/jirawat00123/1ZWonglao/actions/runs/48467057448)  
+Commit: `502937d`
+
+**สถานะถัดไป:** รอเจ้าของผลิตภัณฑ์อนุมัติปิด Phase 3 แยกต่างหาก โดยยังไม่ Merge เข้า `main`
 
 ## ข้อจำกัดที่ทราบ
 
