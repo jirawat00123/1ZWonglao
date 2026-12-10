@@ -51,7 +51,7 @@ These are the current repository values, not permission to create content for ev
 - Filtering: `relationships`, `intensityLevel`, `minPlayers`, `maxPlayers`
 - Device behavior: `isSecret`, `requiresPhoneHandoff`, `mobileText`, optional `tvText`
 - Gameplay: `prompt`, `hasTimer`, `timerSeconds`
-- Card-level guidance: `skipRule`, `penaltyText`
+- Card-level guidance: `skip`, `penaltyText`
 
 Allowed `gameType` values are `ผลัดกันเล่น`, `โหวต`, and `ภารกิจ`. Card IDs must be unique; each card must reference an existing game and use the same game type as its Game Definition.
 
@@ -115,7 +115,7 @@ The following decisions remain open. No full content pack is authorized until th
 2. **Pack coverage:** For each game, which combinations should exist: General / Adult, relationship tags, intensity levels, and 2-person / 3+-person play? Should the content cover every currently allowed combination or only selected combinations?
 3. **Pack quantity:** How many cards should each game contain for each approved combination? The current schema has one `minPlayableCards` value per game; confirm whether that remains sufficient or whether the contract needs per-mode/per-pack minimums.
 4. **Game-specific rules:** Confirm each game's `gameType`, rules, `deckExhaustion`, timers, Secret / Phone Handoff behavior, and any game-specific restrictions.
-5. **Skip and penalty wording:** Define the intended meaning and tone of `skipRule` and `penaltyText` for each game and intensity. Do not assume that these fields authorize new scoring or player tracking.
+5. **Skip and penalty wording:** Define the intended meaning and tone of `skip` and `penaltyText` for each game and intensity. Do not assume that these fields authorize new scoring or player tracking.
 6. **Language:** The current card schema has `mobileText`, `tvText`, and `prompt`, but no separate English fields. Confirm Thai-only content or approve a schema change for bilingual content before authoring.
 7. **Safety and editorial baseline:** Confirm that the existing Product Specification v1.2 and the mode/intensity boundaries above remain authoritative, or identify any changes needed for Phase 6.
 
