@@ -18,15 +18,17 @@
 ## ติดตั้งบน Windows
 
 ```powershell
-git fetch origin
-git switch --track origin/feature/phase-0-foundation-pwa-offline-debug
+git clone --branch feature/phase-1-responsive-app-shell-rev1 https://github.com/jirawat00123/1ZWonglao.git
+cd 1ZWonglao
 npm install
 npm run dev
 ```
 
-หากเคย Checkout Branch นี้ไว้แล้ว ให้ใช้ `git switch feature/phase-0-foundation-pwa-offline-debug` แทนคำสั่งสลับ Branch ด้านบน
+หากเคย Checkout Branch นี้ไว้แล้ว ให้ใช้ `git switch feature/phase-1-responsive-app-shell-rev1` แทนคำสั่งสลับ Branch ด้านบน
 
 เปิด URL ที่ Vite แสดงใน Terminal (ปกติคือ `http://localhost:5173`)
+
+หากมีโฟลเดอร์ Repository อยู่แล้ว ให้ใช้ `git fetch origin`, `git switch feature/phase-1-responsive-app-shell-rev1` และ `git pull --ff-only origin feature/phase-1-responsive-app-shell-rev1` แทนการ Clone ใหม่
 
 ## คำสั่งที่ใช้บ่อย
 
@@ -81,4 +83,6 @@ npm run preview
 
 ## หมายเหตุ
 
-หน้าจอหน้าแรกและหน้าเลือกเกมอยู่ใน Development Phase 1 ส่วนระบบเล่นเกมและการอ่านคลังเกมจริงจะพัฒนาในเฟสถัดไป
+สถานะปัจจุบัน: Development Phase 1 — Responsive App Shell ผ่าน UAT จากเจ้าของผลิตภัณฑ์แล้วเมื่อ 10 ธันวาคม 2026 โดยรายละเอียดผลทดสอบอยู่ใน `docs/PHASE-1-REV5-TEST-STATUS.md`
+
+Development Phase 2 จะพัฒนาระบบอ่าน ตรวจสอบ และกรองคลังเกมจากไฟล์ JSON โดยยังไม่รวมการเริ่มเล่นเกมจริง

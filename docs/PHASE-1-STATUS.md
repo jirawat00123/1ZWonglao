@@ -45,13 +45,16 @@
 15. ไม่มีการโหลด Google Fonts หรือทรัพยากรภายนอกที่จำเป็นต่อการแสดงหน้าจอ
 16. Unit tests, typecheck, lint และ production build ผ่านบน Node.js 26.x
 
-## สถานะ
+## สถานะตรวจรับสุดท้าย — Revision 5
 
-- ปรับโค้ดหน้าแรกและ Logic โหมด 18+ แล้ว
-- เพิ่ม Settings Overlay พร้อมการตั้งค่าครบตามข้อกำหนดแล้ว
-- ปรับ Desktop Layout, Grid 50:50, ซ่อน Scrollbar และ Tactile UI แล้ว
-- ปรับกติกาและข้อมูลโหมดให้ระบุ 18+ สำหรับ 2 คนเท่านั้นแล้ว
-- ต้องรันทดสอบชุดคำสั่งบน Node.js 26.x และตรวจหน้าจอจริงที่ 1366 × 768, 1920 × 1080 และมือถือก่อนส่งตรวจรับ
+- เจ้าของผลิตภัณฑ์รายงานและยืนยันว่า UAT ผ่านทั้งหมดเมื่อวันที่ 10 ธันวาคม 2026
+- Source Code Revision 5 ถูกบันทึกเป็นไฟล์ปกติบน Branch `feature/phase-1-responsive-app-shell-rev1`
+- Commit ที่บันทึก Source Code: `b939222`
+- Branch แยกจาก `main`; ไม่มีการ Merge หรือเปิด Pull Request
+
+ผลทดสอบอัตโนมัติและ Manual UAT ที่เจ้าของรายงานไว้ดูได้ใน [PHASE-1-REV5-TEST-STATUS.md](./PHASE-1-REV5-TEST-STATUS.md)
+
+**ข้อสังเกตที่ยังค้าง:** Haptics ยังไม่ได้รับการยืนยันว่ามีการสั่นจริงบน Desktop หรือ Mobile ตามที่ระบุในรายงาน Revision 5 จึงบันทึกเป็น Known Issue เพื่อแก้ในงานด้าน Device Integration ภายหลัง โดยไม่ย้อนสถานะ UAT ของ Phase 1
 
 ## ข้อจำกัดการตรวจสอบในสภาพแวดล้อมจัดทำไฟล์
 
@@ -84,3 +87,12 @@
 - Layout fixture ทดสอบ CSS/การจัดวางด้วย Chromium แต่ไม่ใช่การทดสอบ React runtime จริง
 
 **สถานะส่งมอบ:** พร้อมให้ติดตั้ง Dependencies บน Node.js 26.x และทดสอบจริงในเครื่องผู้ใช้ ก่อนอนุมัติ Phase 1
+
+
+## ขอบเขตหลังปิด Phase 1
+
+- ยังไม่มี Content Loader ที่อ่านคลังเกมจริงจาก JSON
+- ยังไม่มี Schema ครบถ้วนและ Content Validation สำหรับเกม/การ์ด
+- ยังไม่มีการกรองเกมและการ์ดตามโหมด ผู้เล่น และอุปกรณ์
+- รายการดังกล่าวเป็นขอบเขตของ Development Phase 2 — Content System & Validation
+- ระบบ Gameplay, Vote, Timer, Secret Card และการสุ่มการ์ดเป็นงานใน Development Phase 3–4 ตาม Development Plan v1.2
