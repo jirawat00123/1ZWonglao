@@ -53,3 +53,29 @@
 .dev-preview-button:hover{background:#3a211b}
 @media(min-width:900px){.playing-screen{min-height:min(78dvh,820px)}.playing-card--tv{min-height:440px}.playing-card--tv .game-card-prompt{font-size:clamp(2rem,4vw,3.6rem)}}
 @media(max-width:600px){.gameplay-screen{min-height:calc(100dvh - 130px);gap:14px}.playing-card{min-height:340px;padding:18px 14px}.game-confirm-actions{grid-template-columns:1fr}}
+
+
+/* Phase 4 — Vote and Challenge mechanic states */
+.mechanic-status-panel{display:flex;width:min(100%,720px);min-height:112px;flex-direction:column;align-items:center;justify-content:center;gap:7px;margin:0 auto;border:2px solid var(--line-strong);border-radius:10px;padding:16px;background:#171717;text-align:center}
+.mechanic-status-panel p,.mechanic-status-panel span{margin:0;color:var(--muted);font-size:.82rem;font-weight:800;line-height:1.5}
+.mechanic-status-panel strong{color:var(--acid);font-size:clamp(2.4rem,8vw,4.2rem);font-weight:1000;line-height:1;font-variant-numeric:tabular-nums}
+.vote-countdown-panel{border-color:#65531e;background:#211d11}
+.vote-countdown-panel strong{font-size:clamp(3.8rem,12vw,6rem);letter-spacing:-.06em}
+.vote-result-panel{min-height:130px;border-color:var(--acid);background:#202313}
+.vote-result-panel strong{font-size:clamp(2.8rem,8vw,4.8rem);letter-spacing:-.04em}
+.vote-result-panel span{color:var(--text);font-size:.9rem}
+.challenge-ready-panel{border-color:var(--line-strong);background:#171717}
+.challenge-ready-panel strong{font-size:clamp(2rem,6vw,3.2rem)}
+.challenge-running-panel{min-height:145px;border-color:#496c5a;background:#142019}
+.challenge-running-panel strong{font-size:clamp(3.6rem,11vw,5.6rem);color:#a8f0c2;letter-spacing:-.06em}
+.challenge-timeout-panel{min-height:130px;border-color:var(--coral);background:#281714}
+.challenge-timeout-panel strong{font-size:clamp(2.8rem,8vw,4.8rem);color:#ffad9e;letter-spacing:-.04em}
+.challenge-timeout-panel span{color:var(--text);font-size:.9rem}
+.playing-card--vote{border-top-color:#e5c65a}
+.playing-card--vote h1{color:#e5c65a}
+.playing-card--challenge{border-top-color:#70c995}
+.playing-card--challenge h1{color:#a8f0c2}
+@media(min-width:900px){
+  .mechanic-status-panel{min-height:130px}
+  .playing-card--tv+.mechanic-status-panel strong{font-size:clamp(3.5rem,6vw,5.5rem)}
+}
