@@ -2,7 +2,7 @@
 
 **Branch:** `feature/phase-3-core-game-engine`  
 **Base:** `feature/phase-2-content-system-validation`  
-**สถานะ:** UAT ผ่าน — รอเจ้าของผลิตภัณฑ์อนุมัติปิด Phase 3 (ยังไม่ Merge เข้า `main`)
+**สถานะ:** ปิด Phase 3 อย่างเป็นทางการแล้ว — เจ้าของผลิตภัณฑ์อนุมัติเมื่อ 10 ธันวาคม 2026 (ยังไม่ Merge เข้า `main`)
 
 ## เป้าหมาย
 
@@ -70,6 +70,7 @@ Vote และ Challenge คงเป็นงาน Phase 4 ตาม Developme
 - [x] Developer Preview ใช้ข้อมูลจำลองเท่านั้น และไม่แก้ Production JSON
 - [x] CI: lint, typecheck, unit tests, content validation และ production build — ผ่านครบบน Node.js 26.13.1
 - [x] เจ้าของผลิตภัณฑ์รายงานผล UAT ผ่าน รวมถึงทดสอบ Secret Card กดค้างบน Desktop หลังแก้ไขแล้ว
+- [x] เจ้าของผลิตภัณฑ์อนุมัติปิด Phase 3 อย่างเป็นทางการเมื่อ 10 ธันวาคม 2026
 
 ## บันทึกผล UAT และการแก้ไข Desktop Secret Card — 10 ธันวาคม 2026
 
@@ -119,7 +120,7 @@ Run: [GitHub Actions #18](https://github.com/jirawat00123/1ZWonglao/actions/runs
 Run: [GitHub Actions #21](https://github.com/jirawat00123/1ZWonglao/actions/runs/48467057448)  
 Commit: `502937d`
 
-**สถานะถัดไป:** รอเจ้าของผลิตภัณฑ์อนุมัติปิด Phase 3 แยกต่างหาก โดยยังไม่ Merge เข้า `main`
+**สถานะถัดไป:** Phase 3 ปิดแล้ว งานถัดไปเป็น Phase 4 ตาม Development Plan v1.2 โดยต้องเริ่มบน Branch ใหม่จากฐานที่ตกลงกัน และยังไม่ Merge เข้า `main` จนกว่าจะได้รับอนุมัติแยกต่างหาก
 
 ## ข้อจำกัดที่ทราบ
 
