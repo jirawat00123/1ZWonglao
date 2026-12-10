@@ -4,7 +4,7 @@
 **Base:** `feature/phase-4-vote-challenge-mechanics`  
 **Base Commit:** `97cc0256f5e3fca8cedbeaa3271de5bae7037d11`  
 **วันที่อนุมัติแผน:** 10 ธันวาคม 2026  
-**สถานะ:** แผนได้รับอนุมัติแล้ว; กำลังดำเนินการ Implementation บน Branch Phase 5
+**สถานะ:** Implementation ของ Workstreams A–E เสร็จและ CI ผ่านแล้ว; รอเจ้าของผลิตภัณฑ์ทำ UAT บนอุปกรณ์จริง
 
 ## เอกสารหลัก
 
@@ -30,13 +30,15 @@
 - [x] แผน Phase 5 ได้รับอนุมัติจากเจ้าของผลิตภัณฑ์
 - [x] สร้าง Branch จาก Branch Phase 4 ที่ปิดแล้ว
 - [x] บันทึก Approved Implementation Plan
-- [ ] Workstream A — SFX Engine & Event Integration
-- [ ] Workstream B — Haptics Adapter & Event Integration
-- [ ] Workstream C — Fullscreen & Wake Lock
-- [ ] Workstream D — TV Controls
-- [ ] Workstream E — Reduced Motion & Settings Persistence
-- [ ] Workstream F — Integration, Regression, CI & UAT
-- [ ] CI ผ่านครบทุกขั้นตอน
+- [x] Workstream A — SFX Engine & Event Integration
+- [x] Workstream B — Haptics Adapter & Event Integration
+- [x] Workstream C — Fullscreen & Wake Lock
+- [x] Workstream D — TV Controls
+- [x] Workstream E — Reduced Motion & Settings Persistence
+- [x] Workstream F — Integration, Regression Tests และ CI
+- [x] CI ผ่านครบทุกขั้นตอน (GitHub Actions Run #85)
+- [ ] เจ้าของผลิตภัณฑ์ทำ UAT บน iPhone 17 Pro Max
+- [ ] เจ้าของผลิตภัณฑ์ทำ UAT บน Desktop TV Simulation
 - [ ] เจ้าของผลิตภัณฑ์รายงาน UAT ผ่าน
 - [ ] เจ้าของผลิตภัณฑ์อนุมัติปิด Phase 5
 
@@ -49,9 +51,17 @@
 
 ## CI และ UAT
 
-ยังไม่เริ่ม CI สำหรับ Implementation ใน Commit เอกสารแผนนี้; จะบันทึกผล CI ตาม Commit ที่เปลี่ยนโค้ดและเอกสารแต่ละช่วง
+**CI ล่าสุด:** ผ่านครบทุกขั้นตอนบน Commit `e956f148ecddaabf8ac5cafda99e0feec2e71802`
 
-**UAT:** ยังไม่เริ่ม — รอ Implementation และ CI เสร็จ
+- `npm run lint`: ผ่าน
+- `npm run typecheck`: ผ่าน
+- `npm run test`: ผ่าน 76 Tests / 13 Test Files
+- `npm run validate:content`: ผ่าน
+- `npm run build`: ผ่าน
+
+GitHub Actions [Run #85](https://github.com/jirawat00123/1ZWonglao/actions/runs/48477075772)
+
+**UAT:** ยังไม่เริ่มจากเจ้าของผลิตภัณฑ์ — รอทดสอบบน iPhone 17 Pro Max และ Desktop TV Simulation
 
 ## Git
 
