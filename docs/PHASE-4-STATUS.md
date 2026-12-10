@@ -4,7 +4,7 @@
 **Base:** `feature/phase-3-core-game-engine`  
 **Base Commit:** `97c107eca15c6ef8a0eb4619d8ab6cb1d67ccbc9`  
 **วันที่เริ่ม:** 10 ธันวาคม 2026  
-**สถานะ:** Workstreams A–D implementation เสร็จแล้ว — CI ผ่านครบ; รอเจ้าของผลิตภัณฑ์ทดสอบ UAT
+**สถานะ:** เจ้าของผลิตภัณฑ์รายงาน UAT ผ่านเมื่อ 10 ธันวาคม 2026 — รออนุมัติปิด Phase 4
 
 ## ข้อกำหนดที่ยืนยันแล้ว
 
@@ -32,7 +32,7 @@
 - [x] Workstream C — Background / Lifecycle และ Deadline Reconciliation
 - [x] Workstream D — Developer Preview และ Unit Tests
 - [x] CI ผ่านครบทุกขั้นตอน (GitHub Actions #40)
-- [ ] เจ้าของผลิตภัณฑ์ทดสอบ UAT บนอุปกรณ์จริง
+- [x] เจ้าของผลิตภัณฑ์รายงานผล UAT ผ่านเมื่อ 10 ธันวาคม 2026
 - [ ] เจ้าของผลิตภัณฑ์อนุมัติปิด Phase 4
 
 ## ขอบเขตการแก้ไขใน Commit เริ่มต้น
@@ -88,7 +88,7 @@ Commit เริ่มต้นเพิ่มเฉพาะเอกสาร�
 - `tests/unit/game-session.test.ts`
 - `tests/unit/dev-preview.test.ts` (เพิ่มใหม่)
 
-**ข้อจำกัดที่ยังต้องทดสอบบนอุปกรณ์จริง:** การพักหน้าเว็บ/สลับแอปและการกลับมาแสดงสถานะถูกต้อง รวมถึงการแสดงผลบน Mobile, Desktop และ TV Layout ต้องผ่าน UAT ของเจ้าของผลิตภัณฑ์
+**ผล UAT:** เจ้าของผลิตภัณฑ์ยืนยันว่า Phase 4 ผ่านการทดสอบแล้วเมื่อ 10 ธันวาคม 2026 ครอบคลุมการตรวจรับตามรายการ UAT ในแผน ทั้งนี้ยังรออนุมัติปิด Phase 4 แยกต่างหาก
 
 ## CI — 10 ธันวาคม 2026
 
@@ -100,13 +100,18 @@ Commit เริ่มต้นเพิ่มเฉพาะเอกสาร�
 - `npm run validate:content`: ผ่าน
 - `npm run build`: ผ่าน
 
-Run: [GitHub Actions #40](https://github.com/jirawat00123/1ZWonglao/actions/runs/48469964678)
+Run: [GitHub Actions #40](https://github.com/jirawat00123/1ZWonglao/actions/runs/48469964678)  
+Run ล่าสุดหลังบันทึกสถานะ Implementation: [GitHub Actions #42](https://github.com/jirawat00123/1ZWonglao/actions/runs/48470144044)
 
 ก่อนหน้านี้ CI #39 พบ Test assertion ที่เรียงค่าระยะเวลาแบบ String; แก้เป็น Numeric Sort แล้วตรวจซ้ำผ่านทั้งหมดใน #40
 
 ## สถานะ UAT
 
-ยังไม่ถือว่า Phase 4 ผ่าน UAT จนกว่าเจ้าของผลิตภัณฑ์จะทดสอบบนอุปกรณ์จริง โดยเฉพาะ Background Timer และการค้างหน้าจอ Vote/Timeout ตามรายการใน PHASE-4-PLAN.md
+**ผ่าน:** เจ้าของผลิตภัณฑ์รายงานผล UAT ผ่านเมื่อ 10 ธันวาคม 2026
+
+## สถานะการอนุมัติปิด Phase
+
+รอเจ้าของผลิตภัณฑ์อนุมัติปิด Phase 4 โดยยังไม่มีการ Merge เข้า `main`
 
 ## ข้อกำหนด Git
 
