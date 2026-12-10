@@ -31,7 +31,7 @@ export function sanitisePreferences(value: unknown): AppPreferences | null {
   if (!isRecord(value)) return null;
 
   const { sfxEnabled, sfxVolume, hapticsEnabled } = value;
-  const reducedMotion = value.reducedMotion ?? false;
+  const reducedMotion = value.reducedMotion === undefined ? false : value.reducedMotion;
   if (typeof sfxEnabled !== 'boolean' || typeof hapticsEnabled !== 'boolean') return null;
   if (typeof sfxVolume !== 'number' || !Number.isFinite(sfxVolume)) return null;
   if (sfxVolume < 0 || sfxVolume > 1 || typeof reducedMotion !== 'boolean') return null;
