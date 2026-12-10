@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent, PointerEvent } from 'react';
 import type { DeviceMode } from '../../domain/content/types';
 import type { HapticsEvent } from '../../services/haptics/haptics-adapter';
+import { SFX_EVENT_SOUND_MAP } from '../../services/audio/sfx-engine';
 import type { SfxName } from '../../services/audio/sfx-engine';
 import {
   getGameSessionRemainingSeconds,
@@ -125,7 +126,7 @@ export function GameplayScreen({
     const cardId = card?.cardId ?? null;
     if (cardId && cardId !== previousCardIdRef.current) {
       previousCardIdRef.current = cardId;
-      onPlaySfx('reveal');
+      onPlaySfx(SFX_EVENT_SOUND_MAP.cardOpened);
       onPlayHaptics('reveal');
     } else if (!cardId) {
       previousCardIdRef.current = null;
@@ -140,7 +141,7 @@ export function GameplayScreen({
     const tickKey = `${card.cardId}:${remainingSeconds}`;
     if (lastVoteTickRef.current === tickKey) return;
     lastVoteTickRef.current = tickKey;
-    onPlaySfx('tick');
+    onPlaySfx(SFX_EVENT_SOUND_MAP.voteCountdown);
     onPlayHaptics('countdown');
   }, [session.phase, remainingSeconds, card, onPlaySfx, onPlayHaptics]);
 
@@ -148,10 +149,10 @@ export function GameplayScreen({
     const previousPhase = previousPhaseRef.current;
     if (session.phase !== previousPhase) {
       if (session.phase === 'vote-result-waiting') {
-        onPlaySfx('impact');
+        onPlaySfx(SFX_EVENT_SOUND_MAP.voteResult);
         onPlayHaptics('vote-result');
       } else if (session.phase === 'challenge-timeout-waiting') {
-        onPlaySfx('timeout');
+        onPlaySfx(SFX_EVENT_SOUND_MAP.challengeTimeout);
         onPlayHaptics('timeout');
       }
       previousPhaseRef.current = session.phase;
