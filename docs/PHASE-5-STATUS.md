@@ -4,7 +4,8 @@
 **Base:** `feature/phase-4-vote-challenge-mechanics`  
 **Base Commit:** `97cc0256f5e3fca8cedbeaa3271de5bae7037d11`  
 **วันที่อนุมัติแผน:** 10 ธันวาคม 2026  
-**สถานะ:** Implementation ของ Workstreams A–E เสร็จและ CI ผ่านแล้ว; รอเจ้าของผลิตภัณฑ์ทำ UAT บนอุปกรณ์จริง
+**วันที่อนุมัติปิด Phase:** 10 ธันวาคม 2026  
+**สถานะ:** **ปิด Phase 5 อย่างเป็นทางการแล้ว** — Implementation, CI, User UAT และการอนุมัติปิด Phase ผ่านครบตามเกณฑ์
 
 ## เอกสารหลัก
 
@@ -20,7 +21,7 @@
 - TV Controls รองรับ Arrow Keys, Enter, Space, OK/Select, Esc/Back และ Mouse
 - Reduced Motion ควบคุมจาก Settings เท่านั้น; Default = `false`; บันทึกหลังปิด/เปิดเว็บ
 - Preferences Migration v1 → v2 ต้องรักษาค่า SFX/Haptics เดิม
-- UAT Mobile ใช้ iPhone 17 Pro Max; TV Simulation ใช้ Desktop/Keyboard/Mouse
+- UAT ใช้ iPhone 17 Pro Max และ Desktop TV Simulation
 - ไม่มี Smart TV/Remote จริงสำหรับทดสอบ; บันทึกเป็นข้อจำกัด UAT
 - ไม่สร้างเกม/การ์ดจริง ไม่เพิ่ม Music/Voice/Backend/Online Rooms และไม่เปลี่ยนกติกา Phase 2–4
 - ไม่ Merge เข้า `main` โดยไม่มีการอนุมัติแยกต่างหาก
@@ -36,11 +37,9 @@
 - [x] Workstream D — TV Controls
 - [x] Workstream E — Reduced Motion & Settings Persistence
 - [x] Workstream F — Integration, Regression Tests และ CI
-- [x] CI ผ่านครบทุกขั้นตอน (GitHub Actions Run #85)
-- [ ] เจ้าของผลิตภัณฑ์ทำ UAT บน iPhone 17 Pro Max
-- [ ] เจ้าของผลิตภัณฑ์ทำ UAT บน Desktop TV Simulation
-- [ ] เจ้าของผลิตภัณฑ์รายงาน UAT ผ่าน
-- [ ] เจ้าของผลิตภัณฑ์อนุมัติปิด Phase 5
+- [x] CI ผ่านครบทุกขั้นตอน (GitHub Actions Run #86)
+- [x] เจ้าของผลิตภัณฑ์รายงานผล UAT ผ่าน
+- [x] เจ้าของผลิตภัณฑ์อนุมัติปิด Phase 5 อย่างเป็นทางการ
 
 ## ข้อจำกัดแพลตฟอร์มที่ต้องทดสอบ
 
@@ -51,7 +50,7 @@
 
 ## CI และ UAT
 
-**CI ล่าสุด:** ผ่านครบทุกขั้นตอนบน Commit `e956f148ecddaabf8ac5cafda99e0feec2e71802`
+**CI ล่าสุด:** ผ่านครบทุกขั้นตอนบน Commit `28eed617dce55c77244a519bccebc1f7e5c81cee`
 
 - `npm run lint`: ผ่าน
 - `npm run typecheck`: ผ่าน
@@ -59,13 +58,16 @@
 - `npm run validate:content`: ผ่าน
 - `npm run build`: ผ่าน
 
-GitHub Actions [Run #85](https://github.com/jirawat00123/1ZWonglao/actions/runs/48477075772)
+GitHub Actions [Run #86](https://github.com/jirawat00123/1ZWonglao/actions/runs/48477217104)
 
-**UAT:** ยังไม่เริ่มจากเจ้าของผลิตภัณฑ์ — รอทดสอบบน iPhone 17 Pro Max และ Desktop TV Simulation
+**UAT:** เจ้าของผลิตภัณฑ์รายงานว่าผ่านการทดสอบ เมื่อ 10 ธันวาคม 2026
 
-## Git
+**Formal Closure:** เจ้าของผลิตภัณฑ์อนุมัติปิด Phase 5 อย่างเป็นทางการ เมื่อ 10 ธันวาคม 2026
+
+## Git และการส่งมอบ
 
 - Branch งาน: `feature/phase-5-game-feel-device-integration`
 - Base Commit: `97cc0256f5e3fca8cedbeaa3271de5bae7037d11`
-- `main` ต้องไม่ถูกแก้ไข
-- ไม่มี PR หรือ Merge เข้า `main` เว้นแต่เจ้าของผลิตภัณฑ์สั่งแยกต่างหาก
+- `main` คงเดิมที่ Commit `5b6ff9eb41a54277b02319c05666f85f18e48f21`
+- ไม่มี PR และไม่มีการ Merge เข้า `main`
+- การสร้าง PR หรือ Merge ต้องได้รับคำสั่งแยกต่างหากจากเจ้าของผลิตภัณฑ์
