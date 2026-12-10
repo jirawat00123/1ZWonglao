@@ -3,6 +3,11 @@ const record = (value) => typeof value === 'object' && value !== null && !Array.
 const nonEmpty = (value) => typeof value === 'string' && value.trim().length > 0;
 const integer = Number.isInteger;
 const issue = (issues, path, message) => issues.push({ path, message, severity: 'error' });
+function checkAllowedKeys(value, allowed, path, issues) {
+  Object.keys(value).forEach((key) => {
+    if (!allowed.includes(key)) issue(issues, path + '.' + key, 'ไม่รองรับฟิลด์นี้ใน Data Contract');
+  });
+}
 
 function validateModes(value, issues) {
   if (!record(value) || !Array.isArray(value['โหมด'])) {
@@ -14,6 +19,7 @@ function validateModes(value, issues) {
   value['โหมด'].forEach((mode, i) => {
     const path = 'modes.โหมด[' + i + ']';
     if (!record(mode)) { issue(issues, path, 'ข้อมูลโหมดต้องเป็น Object'); return; }
+    checkAllowedKeys(mode, ['รหัส', 'ชื่อ', 'จำนวนผู้เล่น', 'เงื่อนไข'], path, issues);
     const id = mode['รหัส'];
     if (!['general', 'adult'].includes(id)) issue(issues, path + '.รหัส', 'รองรับรหัส general หรือ adult เท่านั้น');
     else if (ids.has(id)) issue(issues, path + '.รหัส', 'รหัสโหมดซ้ำ: ' + id);
@@ -21,6 +27,7 @@ function validateModes(value, issues) {
     if (!nonEmpty(mode['ชื่อ'])) issue(issues, path + '.ชื่อ', 'ต้องระบุชื่อโหมด');
     const players = mode['จำนวนผู้เล่น'];
     if (!record(players)) issue(issues, path + '.จำนวนผู้เล่น', 'ต้องระบุกติกาจำนวนผู้เล่น');
+    else checkAllowedKeys(players, ['minPlayers', 'maxPlayers', 'กลุ่มที่เลือกได้'], path + '.จำนวนผู้เล่น', issues);
     else {
       if (!integer(players.minPlayers) || players.minPlayers < 2) issue(issues, path + '.จำนวนผู้เล่น.minPlayers', 'ต้องเป็นจำนวนเต็มตั้งแต่ 2 ขึ้นไป');
       if (players.maxPlayers !== null && (!integer(players.maxPlayers) || !integer(players.minPlayers) || players.maxPlayers < players.minPlayers)) issue(issues, path + '.จำนวนผู้เล่น.maxPlayers', 'ต้องเป็น null หรือจำนวนเต็มไม่น้อยกว่า minPlayers');
@@ -31,6 +38,7 @@ function validateModes(value, issues) {
     mode['เงื่อนไข'].forEach((condition, j) => {
       const cp = path + '.เงื่อนไข[' + j + ']';
       if (!record(condition)) { issue(issues, cp, 'เงื่อนไขต้องเป็น Object'); return; }
+      checkAllowedKeys(condition, ['ความสัมพันธ์', 'ระดับความแรง'], cp, issues);
       if (!nonEmpty(condition['ความสัมพันธ์'])) issue(issues, cp + '.ความสัมพันธ์', 'ต้องระบุ Tag ความสัมพันธ์');
       else relationships.add(condition['ความสัมพันธ์']);
       if (!Array.isArray(condition['ระดับความแรง']) || condition['ระดับความแรง'].length === 0 || condition['ระดับความแรง'].some((v) => !integer(v) || v < 1 || v > 4)) issue(issues, cp + '.ระดับความแรง', 'ต้องเป็นรายการระดับความแรง 1–4');
@@ -49,6 +57,7 @@ function validateLevels(value, issues) {
   value['ระดับความแรง'].forEach((item, i) => {
     const path = 'intensityLevels.ระดับความแรง[' + i + ']';
     if (!record(item)) { issue(issues, path, 'ข้อมูลระดับความแรงต้องเป็น Object'); return; }
+    checkAllowedKeys(item, ['ระดับ', 'ชื่อ', 'คำอธิบาย'], path, issues);
     const n = item['ระดับ'];
     if (!integer(n) || n < 1 || n > 4) issue(issues, path + '.ระดับ', 'ต้องเป็นจำนวนเต็ม 1–4');
     else if (levels.has(n)) issue(issues, path + '.ระดับ', 'ระดับความแรงซ้ำ: ' + n);
@@ -66,6 +75,7 @@ function validateGames(value, issues) {
   value.forEach((game, i) => {
     const path = 'games[' + i + ']';
     if (!record(game)) { issue(issues, path, 'ข้อมูลเกมต้องเป็น Object'); return; }
+    checkAllowedKeys(game, ['gameId', 'name', 'description', 'gameType', 'minPlayableCards'], path, issues);
     ['gameId', 'name', 'description'].forEach((key) => { if (!nonEmpty(game[key])) issue(issues, path + '.' + key, 'ต้องเป็นข้อความที่ไม่ว่าง'); });
     if (!GAME_TYPES.has(game.gameType)) issue(issues, path + '.gameType', 'ต้องเป็น ผลัดกันเล่น, โหวต หรือ ภารกิจ');
     if (!integer(game.minPlayableCards) || game.minPlayableCards < 1) issue(issues, path + '.minPlayableCards', 'ต้องเป็นจำนวนเต็มตั้งแต่ 1 ขึ้นไป');
@@ -94,6 +104,7 @@ function validateCards(value, games, modeDefinitions, relationships, levels, iss
   value.forEach((card, i) => {
     const path = 'cards[' + i + ']';
     if (!record(card)) { issue(issues, path, 'ข้อมูลการ์ดต้องเป็น Object'); return; }
+    checkAllowedKeys(card, ['cardId', 'gameId', 'gameType', 'relationships', 'intensityLevel', 'minPlayers', 'maxPlayers', 'isSecret', 'requiresPhoneHandoff', 'mobileText', 'tvText', 'prompt', 'hasTimer', 'timerSeconds', 'skipRule', 'penaltyText'], path, issues);
     ['cardId', 'gameId', 'mobileText', 'prompt', 'skipRule', 'penaltyText'].forEach((key) => { if (!nonEmpty(card[key])) issue(issues, path + '.' + key, 'ต้องเป็นข้อความที่ไม่ว่าง'); });
     if (nonEmpty(card.cardId)) { if (ids.has(card.cardId)) issue(issues, path + '.cardId', 'cardId ซ้ำ: ' + card.cardId); ids.add(card.cardId); }
     if (!GAME_TYPES.has(card.gameType)) issue(issues, path + '.gameType', 'ต้องเป็น ผลัดกันเล่น, โหวต หรือ ภารกิจ');

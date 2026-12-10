@@ -18,6 +18,7 @@
           "ชื่อ": { "type": "string", "minLength": 1 },
           "จำนวนผู้เล่น": {
             "type": "object",
+            "additionalProperties": false,
             "required": ["minPlayers", "maxPlayers", "กลุ่มที่เลือกได้"],
             "properties": {
               "minPlayers": { "type": "integer", "minimum": 2 },
@@ -30,6 +31,7 @@
             "minItems": 1,
             "items": {
               "type": "object",
+              "additionalProperties": false,
               "required": ["ความสัมพันธ์", "ระดับความแรง"],
               "properties": {
                 "ความสัมพันธ์": { "type": "string", "minLength": 1 },
