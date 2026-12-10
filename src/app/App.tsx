@@ -223,6 +223,12 @@ export function App() {
         } else if (screen === 'rules') {
           chooseAnotherGame();
           event.preventDefault();
+        } else if (screen === 'playing') {
+          window.dispatchEvent(new Event('zwonglao:tv-back'));
+          event.preventDefault();
+        } else if (screen === 'ended') {
+          setScreen('games');
+          event.preventDefault();
         }
       }
     };
@@ -734,6 +740,8 @@ export function App() {
             onRestart={replayCurrentGame}
             onOtherGame={chooseAnotherGame}
             onHome={goHome}
+            onPlaySfx={playPreparedSfx}
+            onPlayHaptics={playHaptics}
           />
         ) : (
           <section className="games-screen">
