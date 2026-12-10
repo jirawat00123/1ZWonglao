@@ -106,8 +106,8 @@ function validateCards(value, games, modeDefinitions, relationships, levels, iss
   value.forEach((card, i) => {
     const path = 'cards[' + i + ']';
     if (!record(card)) { issue(issues, path, 'ข้อมูลการ์ดต้องเป็น Object'); return; }
-    checkAllowedKeys(card, ['cardId', 'gameId', 'gameType', 'relationships', 'intensityLevel', 'minPlayers', 'maxPlayers', 'isSecret', 'requiresPhoneHandoff', 'mobileText', 'tvText', 'prompt', 'hasTimer', 'timerSeconds', 'skipRule', 'penaltyText'], path, issues);
-    ['cardId', 'gameId', 'mobileText', 'prompt', 'skipRule', 'penaltyText'].forEach((key) => { if (!nonEmpty(card[key])) issue(issues, path + '.' + key, 'ต้องเป็นข้อความที่ไม่ว่าง'); });
+    checkAllowedKeys(card, ['cardId', 'gameId', 'gameType', 'relationships', 'intensityLevel', 'minPlayers', 'maxPlayers', 'isSecret', 'requiresPhoneHandoff', 'mobileText', 'tvText', 'prompt', 'hasTimer', 'timerSeconds', 'skip', 'penaltyText'], path, issues);
+    ['cardId', 'gameId', 'mobileText', 'prompt', 'skip', 'penaltyText'].forEach((key) => { if (!nonEmpty(card[key])) issue(issues, path + '.' + key, 'ต้องเป็นข้อความที่ไม่ว่าง'); });
     if (nonEmpty(card.cardId)) { if (ids.has(card.cardId)) issue(issues, path + '.cardId', 'cardId ซ้ำ: ' + card.cardId); ids.add(card.cardId); }
     if (!GAME_TYPES.has(card.gameType)) issue(issues, path + '.gameType', 'ต้องเป็น ผลัดกันเล่น, โหวต หรือ ภารกิจ');
     if (!Array.isArray(card.relationships) || !card.relationships.length || card.relationships.some((v) => !nonEmpty(v))) issue(issues, path + '.relationships', 'ต้องเป็นรายการ Tag ความสัมพันธ์อย่างน้อย 1 รายการ');
