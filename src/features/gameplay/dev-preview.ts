@@ -75,7 +75,7 @@ export function buildDevPreviewAvailability(
     isSecret: false,
     requiresPhoneHandoff: false,
     tvText: 'ข้อความจำลองสำหรับจอใหญ่',
-    skipRule: 'ข้อมูลจำลอง: ข้ามได้ตามความสมัครใจ',
+    skip: 'ข้อมูลจำลอง: ข้ามได้ตามความสมัครใจ',
     penaltyText: 'ข้อมูลจำลอง: ไม่มีบทลงโทษจริง',
   };
 
