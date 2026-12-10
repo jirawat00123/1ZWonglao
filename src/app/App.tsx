@@ -422,7 +422,7 @@ export function App() {
       setGameSession(next);
       if (next.phase === 'ended') {
         setScreen('ended');
-        playPreparedSfx(SFX_EVENT_SOUND_MAP.gameEnded);
+        void playPreparedSfx(SFX_EVENT_SOUND_MAP.gameEnded);
         playHaptics('game-end');
       }
     } catch (error) {
@@ -434,7 +434,7 @@ export function App() {
     if (!gameSession) return;
     setGameSession(endGameSession(gameSession));
     setScreen('ended');
-    playPreparedSfx(SFX_EVENT_SOUND_MAP.gameEnded);
+    void playPreparedSfx(SFX_EVENT_SOUND_MAP.gameEnded);
     playHaptics('game-end');
   }
 
