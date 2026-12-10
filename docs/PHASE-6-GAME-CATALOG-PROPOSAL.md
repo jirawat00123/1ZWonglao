@@ -104,9 +104,9 @@ These are possible later candidates, not included in the recommended five-game f
 
 Please review and decide:
 1. Keep, remove, rename, or replace each proposed game.
-2. Confirm the first game to implement.
-3. Approve the eligible modes for each game.
-4. Decide whether the Wheel needs a real animated wheel or a random task draw.
+2. [Confirmed] Implement Random Wheel as the first game.
+3. [Pending] Approve the eligible modes for each game (full game list remains open for final decision).
+4. [Confirmed] Use a real animated wheel for the Random Wheel game.
 5. Decide whether Truth and Dare should remain separate entries or require a schema extension for a combined game.
 
 No implementation or Production Content is authorized by this proposal alone.
