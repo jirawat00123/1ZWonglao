@@ -44,7 +44,6 @@ input:focus-visible { outline: 3px solid var(--acid); outline-offset: 3px; }
 button:disabled { cursor: not-allowed; }
 
 .app-shell {
-  min-height: 100vh;
   min-height: 100dvh;
   padding: max(16px, env(safe-area-inset-top)) 20px max(18px, env(safe-area-inset-bottom));
   background: var(--bg);

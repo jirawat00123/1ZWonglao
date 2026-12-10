@@ -83,6 +83,7 @@ export function App() {
     if (screen !== 'games' || !selectedMode || !selectedPlayers) return;
 
     let active = true;
+    devLog.info('กำลังโหลดคลังเกม', { attempt: catalogRequest + 1 });
     setCatalogStatus('loading');
     setCatalogError('');
 
@@ -121,7 +122,9 @@ export function App() {
     settingsCloseRef.current?.focus();
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
-        closeSettings();
+        setSettingsOpen(false);
+        setSettingsFeedback(null);
+        window.setTimeout(() => settingsTriggerRef.current?.focus(), 0);
         return;
       }
       if (event.key !== 'Tab') return;
@@ -239,10 +242,10 @@ export function App() {
     <main className={`app-shell ${displayMode === 'tv' ? 'app-shell--tv' : ''}`}>
       <div className="app-frame">
         <header className="topbar">
-          <a className="brand" href="#home" onClick={(event) => { event.preventDefault(); goHome(); }} aria-label="กลับหน้าแรก 1ZWonglao">
+          <button className="brand" type="button" onClick={goHome} aria-label="กลับหน้าแรก 1ZWonglao">
             <span className="brand-mark" aria-hidden="true">1Z</span>
             <span className="brand-name">1ZWonglao</span>
-          </a>
+          </button>
 
           <div className="topbar-actions">
             <button
@@ -394,7 +397,7 @@ export function App() {
               <p>เลือกเกมแล้วเริ่มเล่นได้ทันที</p>
             </div>
 
-            <div className="selection-summary" aria-label="ตัวเลือกปัจจุบัน">
+            <div className="selection-summary" role="group" aria-label="ตัวเลือกปัจจุบัน">
               <span className={`summary-chip summary-chip--${selectedMode}`}>{selectedMode ? MODE_DETAILS[selectedMode].title : ''}</span>
               <span className="summary-chip">{selectedPlayers ? PLAYER_DETAILS[selectedPlayers].title : ''}</span>
               <span className="summary-chip">{displayMode === 'tv' ? 'จอใหญ่กลางวง' : 'มือถือ'}</span>
@@ -457,7 +460,7 @@ export function App() {
       </div>
 
       {settingsOpen ? (
-        <div className="settings-overlay" role="presentation" onClick={(event) => { if (event.target === event.currentTarget) closeSettings(); }}>
+        <div className="settings-overlay" role="presentation">
           <section
             ref={settingsPanelRef}
             className="settings-panel"
