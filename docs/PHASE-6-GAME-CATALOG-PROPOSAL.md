@@ -62,11 +62,12 @@ Do not assume that a game supports all three combinations merely because the fil
 
 Recommended order, prioritizing the current engine's closest fit and then adding the more specialized Wheel interaction:
 
-1. **Most Likely To** — directly uses the existing Vote Countdown / result-waiting flow.
-2. **Never Have I Ever** — uses a simple prompt and manual continue; no answer tracking.
-3. **Truth Questions** — uses the existing turn-based flow.
-4. **Dare Challenges** — uses the existing Challenge flow; timers remain optional and must be approved per card/game.
-5. **Random Wheel** — requires a dedicated Wheel presentation decision and likely a focused UI workstream.
+1. **Random Wheel** — requires a dedicated Wheel presentation decision and likely a focused UI workstream.
+2. **Most Likely To** — directly uses the existing Vote Countdown / result-waiting flow.
+3. **Never Have I Ever** — uses a simple prompt and manual continue; no answer tracking.
+4. **Truth Questions** — uses the existing turn-based flow.
+5. **Dare Challenges** — uses the existing Challenge flow; timers remain optional and must be approved per card/game.
+
 
 This order is a recommendation, not a Product Owner decision. The owner may reorder the games or replace any proposal.
 
