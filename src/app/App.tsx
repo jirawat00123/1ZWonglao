@@ -235,7 +235,7 @@ export function App() {
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [displayMode, screen, settingsOpen]);
+  }, [displayMode, screen, settingsOpen, chooseAnotherGame]);
 
   useEffect(() => {
     if (!settingsOpen) return;
