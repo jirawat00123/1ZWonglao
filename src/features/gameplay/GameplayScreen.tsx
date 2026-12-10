@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react';
 import type { KeyboardEvent, PointerEvent } from 'react';
 import type { DeviceMode } from '../../domain/content/types';
-import type { GameSession } from '../../domain/game-engine/game-session';
+import {
+  getGameSessionRemainingSeconds,
+  type GameSession,
+} from '../../domain/game-engine/game-session';
 import './gameplay.css';
 
 interface GameplayScreenProps {
@@ -9,6 +12,8 @@ interface GameplayScreenProps {
   displayMode: DeviceMode;
   isDevPreview: boolean;
   onStart: () => void;
+  onStartChallengeTimer: () => void;
+  onSyncTime: (now: number) => void;
   onContinue: () => void;
   onEnd: () => void;
   onRestart: () => void;
@@ -82,14 +87,53 @@ function SecretCardContent({ instruction, prompt }: SecretCardContentProps) {
 }
 
 export function GameplayScreen({
-  session, displayMode, isDevPreview, onStart, onContinue, onEnd, onRestart, onOtherGame, onHome,
+  session,
+  displayMode,
+  isDevPreview,
+  onStart,
+  onStartChallengeTimer,
+  onSyncTime,
+  onContinue,
+  onEnd,
+  onRestart,
+  onOtherGame,
+  onHome,
 }: GameplayScreenProps) {
   const [endConfirmationOpen, setEndConfirmationOpen] = useState(false);
+  const [clockNow, setClockNow] = useState(() => Date.now());
   const card = session.currentCard;
   const isSecret = card?.isSecret === true;
   const instruction = card
     ? displayMode === 'tv' ? (card.tvText ?? '') : card.mobileText
     : '';
+  const remainingSeconds = getGameSessionRemainingSeconds(session, clockNow);
+  const isTimedChallenge = card?.gameType === 'ภารกิจ' && card.hasTimer;
+
+  useEffect(() => {
+    if (session.deadlineAt === null) return;
+
+    const updateClock = () => {
+      const now = Date.now();
+      setClockNow(now);
+      onSyncTime(now);
+    };
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'visible') updateClock();
+    };
+
+    updateClock();
+    const intervalId = window.setInterval(updateClock, 100);
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    window.addEventListener('focus', updateClock);
+    window.addEventListener('pageshow', updateClock);
+
+    return () => {
+      window.clearInterval(intervalId);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      window.removeEventListener('focus', updateClock);
+      window.removeEventListener('pageshow', updateClock);
+    };
+  }, [session.deadlineAt, onSyncTime]);
 
   if (session.phase === 'rules') {
     return (
@@ -157,6 +201,11 @@ export function GameplayScreen({
     );
   }
 
+  const showContinue = session.phase === 'playing' ||
+    session.phase === 'vote-result-waiting' ||
+    session.phase === 'challenge-timeout-waiting' ||
+    (session.phase === 'challenge-ready' && !card.hasTimer);
+
   return (
     <section className="gameplay-screen playing-screen" aria-labelledby="current-game-title">
       <div className="playing-toolbar">
@@ -169,12 +218,20 @@ export function GameplayScreen({
 
       {isDevPreview ? <p className="dev-preview-label">DEV PREVIEW · ข้อมูลจำลอง ไม่ใช่เกมจริง</p> : null}
 
-      <article className={['playing-card', isSecret ? 'playing-card--secret' : '', displayMode === 'tv' ? 'playing-card--tv' : ''].filter(Boolean).join(' ')}>
+      <article className={[
+        'playing-card',
+        isSecret ? 'playing-card--secret' : '',
+        displayMode === 'tv' ? 'playing-card--tv' : '',
+        card.gameType === 'โหวต' ? 'playing-card--vote' : '',
+        card.gameType === 'ภารกิจ' ? 'playing-card--challenge' : '',
+      ].filter(Boolean).join(' ')}>
         <div className="playing-card-meta">
           <span>{card.gameType}</span><span>ระดับ {card.intensityLevel}</span>
           {isSecret ? <span className="secret-chip">การ์ดลับ</span> : null}
         </div>
-        <h1 id="current-game-title">{isSecret ? 'การ์ดลับของวง' : 'ทำตามโจทย์นี้!'}</h1>
+        <h1 id="current-game-title">
+          {card.gameType === 'โหวต' ? 'คำถามโหวตทั้งวง' : card.gameType === 'ภารกิจ' ? 'ภารกิจของวง' : isSecret ? 'การ์ดลับของวง' : 'ทำตามโจทย์นี้!'}
+        </h1>
 
         {isSecret && displayMode === 'mobile' ? (
           <SecretCardContent key={card.cardId} instruction={instruction} prompt={card.prompt} />
@@ -191,8 +248,57 @@ export function GameplayScreen({
         </div>
       </article>
 
+      {session.phase === 'vote-countdown' ? (
+        <section className="mechanic-status-panel vote-countdown-panel" aria-live="off" aria-label="กำลังนับถอยหลัง">
+          <p>เตรียมตัวให้พร้อม</p>
+          <strong>{remainingSeconds ?? 3}</strong>
+          <span>กำลังนับถอยหลัง</span>
+        </section>
+      ) : null}
+
+      {session.phase === 'vote-result-waiting' ? (
+        <section className="mechanic-status-panel vote-result-panel" aria-live="assertive">
+          <strong>ชี้เลย!</strong>
+          <span>ทุกคนชี้พร้อมกัน แล้วกดไปต่อเมื่อพร้อม</span>
+        </section>
+      ) : null}
+
+      {session.phase === 'challenge-ready' && isTimedChallenge ? (
+        <section className="mechanic-status-panel challenge-ready-panel" aria-live="polite">
+          <strong>{card.timerSeconds} วินาที</strong>
+          <span>กดปุ่มเมื่อทุกคนพร้อมเริ่มภารกิจ</span>
+        </section>
+      ) : null}
+
+      {session.phase === 'challenge-ready' && !isTimedChallenge ? (
+        <section className="mechanic-status-panel challenge-ready-panel" aria-live="polite">
+          <strong>ภารกิจทั่วไป</strong>
+          <span>ทำภารกิจให้เสร็จ แล้วกดไปต่อเมื่อทุกคนพร้อม</span>
+        </section>
+      ) : null}
+
+      {session.phase === 'challenge-running' ? (
+        <section className="mechanic-status-panel challenge-running-panel" aria-live="off" aria-label="ตัวจับเวลาภารกิจ">
+          <span>กำลังทำภารกิจ</span>
+          <strong>{remainingSeconds ?? 0}</strong>
+          <span>วินาที</span>
+        </section>
+      ) : null}
+
+      {session.phase === 'challenge-timeout-waiting' ? (
+        <section className="mechanic-status-panel challenge-timeout-panel" aria-live="assertive">
+          <strong>หมดเวลา!</strong>
+          <span>หยุดภารกิจและสรุปผลร่วมกัน จากนั้นกดไปต่อ</span>
+        </section>
+      ) : null}
+
       <div className="gameplay-actions playing-actions">
-        <button className="game-primary-button" type="button" onClick={onContinue}>ไปต่อ!</button>
+        {session.phase === 'challenge-ready' && isTimedChallenge ? (
+          <button className="game-primary-button" type="button" onClick={onStartChallengeTimer}>เริ่มจับเวลา!</button>
+        ) : null}
+        {showContinue ? (
+          <button className="game-primary-button" type="button" onClick={onContinue}>ไปต่อ!</button>
+        ) : null}
       </div>
 
       {endConfirmationOpen ? (
