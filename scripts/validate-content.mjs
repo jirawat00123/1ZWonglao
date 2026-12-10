@@ -2,6 +2,20 @@ import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { validateContentBundle } from '../src/domain/content/validation-core.mjs';
 
+let failed = false;
+const schemaFiles = ['card.schema.json', 'game.schema.json', 'mode.schema.json', 'intensity-level.schema.json'];
+
+for (const fileName of schemaFiles) {
+  try {
+    JSON.parse(await readFile(resolve('schemas', fileName), 'utf8'));
+    console.info(`[1ZWonglao] [ผ่าน] Schema JSON ${fileName} ถูกต้อง`);
+  } catch (error) {
+    failed = true;
+    const message = error instanceof Error ? error.message : String(error);
+    console.error(`[1ZWonglao] [ข้อผิดพลาด] Schema ${fileName} ไม่ถูกต้อง: ${message}`);
+  }
+}
+
 const files = {
   cards: 'cards-data.json',
   games: 'games-data.json',
@@ -9,24 +23,23 @@ const files = {
   intensityLevels: 'intensity-levels.json',
 };
 const bundle = {};
-let failed = false;
 
 for (const [key, fileName] of Object.entries(files)) {
   try {
     const raw = await readFile(resolve('public/content', fileName), 'utf8');
     bundle[key] = JSON.parse(raw);
-    console.info('[1ZWonglao] [ผ่าน] อ่าน ' + fileName + ' ได้ รูปแบบ JSON ถูกต้อง');
+    console.info(`[1ZWonglao] [ผ่าน] อ่าน ${fileName} ได้ รูปแบบ JSON ถูกต้อง`);
   } catch (error) {
     failed = true;
     const message = error instanceof Error ? error.message : String(error);
-    console.error('[1ZWonglao] [ข้อผิดพลาด] อ่าน ' + fileName + ' ไม่สำเร็จ: ' + message);
+    console.error(`[1ZWonglao] [ข้อผิดพลาด] อ่าน ${fileName} ไม่สำเร็จ: ${message}`);
   }
 }
 
 if (!failed) {
   const issues = validateContentBundle(bundle);
   for (const item of issues) {
-    console.error('[1ZWonglao] [ข้อผิดพลาด] ' + item.path + ': ' + item.message);
+    console.error(`[1ZWonglao] [ข้อผิดพลาด] ${item.path}: ${item.message}`);
   }
   failed = issues.length > 0;
 }

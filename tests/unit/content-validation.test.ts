@@ -62,8 +62,8 @@ function makeBundle(overrides: Partial<ContentBundle> = {}): ContentBundle {
     intensityLevels: {
       ระดับความแรง: [1, 2, 3, 4].map((level) => ({
         ระดับ: level,
-        ชื่อ: 'ระดับ ' + level,
-        คำอธิบาย: 'คำอธิบาย ' + level,
+        ชื่อ: `ระดับ ${level}`,
+        คำอธิบาย: `คำอธิบาย ${level}`,
       })),
     },
     ...overrides,
@@ -78,7 +78,7 @@ describe('Content Validator', () => {
 
   it('ตรวจรหัสการ์ดซ้ำและ gameId ที่ไม่มีอยู่', () => {
     const issues = validateContentBundle(makeBundle({
-      cards: [makeCard(), makeCard({ gameId: 'MISSING' })],
+      cards: [makeCard(), makeCard({ cardId: 'CARD-002', gameId: 'MISSING' })],
     }));
     expect(issues.some((item) => item.path === 'cards[1].cardId')).toBe(false);
     expect(issues.some((item) => item.path === 'cards[1].gameId')).toBe(true);

@@ -4,7 +4,9 @@
   "title": "1ZWonglao Mode Configuration",
   "type": "object",
   "additionalProperties": false,
-  "required": ["โหมด"],
+  "required": [
+    "โหมด"
+  ],
   "properties": {
     "โหมด": {
       "type": "array",
@@ -12,18 +14,49 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["รหัส", "ชื่อ", "จำนวนผู้เล่น", "เงื่อนไข"],
+        "required": [
+          "รหัส",
+          "ชื่อ",
+          "จำนวนผู้เล่น",
+          "เงื่อนไข"
+        ],
         "properties": {
-          "รหัส": { "enum": ["general", "adult"] },
-          "ชื่อ": { "type": "string", "minLength": 1 },
+          "รหัส": {
+            "enum": [
+              "general",
+              "adult"
+            ]
+          },
+          "ชื่อ": {
+            "type": "string",
+            "minLength": 1
+          },
           "จำนวนผู้เล่น": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["minPlayers", "maxPlayers", "กลุ่มที่เลือกได้"],
+            "required": [
+              "minPlayers",
+              "maxPlayers",
+              "กลุ่มที่เลือกได้"
+            ],
             "properties": {
-              "minPlayers": { "type": "integer", "minimum": 2 },
-              "maxPlayers": { "type": ["integer", "null"], "minimum": 2 },
-              "กลุ่มที่เลือกได้": { "type": "array", "items": { "type": "string" } }
+              "minPlayers": {
+                "type": "integer",
+                "minimum": 2
+              },
+              "maxPlayers": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 2
+              },
+              "กลุ่มที่เลือกได้": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
             }
           },
           "เงื่อนไข": {
@@ -32,14 +65,61 @@
             "items": {
               "type": "object",
               "additionalProperties": false,
-              "required": ["ความสัมพันธ์", "ระดับความแรง"],
+              "required": [
+                "ความสัมพันธ์",
+                "ระดับความแรง"
+              ],
               "properties": {
-                "ความสัมพันธ์": { "type": "string", "minLength": 1 },
-                "ระดับความแรง": { "type": "array", "minItems": 1, "items": { "type": "integer", "minimum": 1, "maximum": 4 } }
+                "ความสัมพันธ์": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "ระดับความแรง": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 4
+                  }
+                }
               }
             }
           }
-        }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "รหัส": {
+                  "const": "adult"
+                }
+              },
+              "required": [
+                "รหัส"
+              ]
+            },
+            "then": {
+              "properties": {
+                "จำนวนผู้เล่น": {
+                  "properties": {
+                    "minPlayers": {
+                      "const": 2
+                    },
+                    "maxPlayers": {
+                      "const": 2
+                    },
+                    "กลุ่มที่เลือกได้": {
+                      "const": [
+                        "2 คน"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
       }
     }
   }
