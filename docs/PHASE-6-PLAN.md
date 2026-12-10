@@ -13,6 +13,11 @@ Turn the empty production catalog into a set of real, playable, owner-approved g
 
 Phase 6 is not a Developer Preview expansion. No sample, fixture, or generated placeholder may be written into production content unless the Product Owner explicitly approves it as production content.
 
+## 1.1 Phase 6 design documents
+
+- [PHASE-6-OWNER-DECISIONS.md](./PHASE-6-OWNER-DECISIONS.md) — confirmed Product Owner decisions, pending decisions, and editorial constraints.
+- [PHASE-6-GAME-CATALOG-PROPOSAL.md](./PHASE-6-GAME-CATALOG-PROPOSAL.md) — proposed first-wave games and compatibility notes; proposal only, not approved for implementation.
+
 ## 2. Frozen baseline inherited from Phase 2–5
 
 ### 2.1 Modes and allowed content combinations
