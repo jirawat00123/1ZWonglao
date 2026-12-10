@@ -330,7 +330,7 @@ export function App() {
     <main className={`app-shell ${displayMode === 'tv' ? 'app-shell--tv' : ''}`}>
       <div className="app-frame">
         <header className="topbar">
-          <button className="brand" type="button" onClick={goHome} aria-label="กลับหน้าแรก 1ZWonglao">
+          <button className="brand" type="button" onClick={goHome} disabled={isGameFlow} aria-label="กลับหน้าแรก 1ZWonglao">
             <span className="brand-mark" aria-hidden="true">1Z</span>
             <span className="brand-name">1ZWonglao</span>
           </button>

@@ -16,44 +16,75 @@ interface GameplayScreenProps {
   onHome: () => void;
 }
 
-export function GameplayScreen({
-  session, displayMode, isDevPreview, onStart, onContinue, onEnd, onRestart, onOtherGame, onHome,
-}: GameplayScreenProps) {
-  const [endConfirmationOpen, setEndConfirmationOpen] = useState(false);
-  const [secretRevealed, setSecretRevealed] = useState(false);
-  const card = session.currentCard;
-  const isSecret = card?.isSecret === true;
-  const instruction = card
-    ? displayMode === 'tv' ? (card.tvText ?? '') : card.mobileText
-    : '';
+interface SecretCardContentProps {
+  instruction: string;
+  prompt: string;
+}
+
+function SecretCardContent({ instruction, prompt }: SecretCardContentProps) {
+  const [revealed, setRevealed] = useState(false);
 
   useEffect(() => {
-    setSecretRevealed(false);
-  }, [card?.cardId, session.phase]);
-
-  useEffect(() => {
-    const hideSecret = () => setSecretRevealed(false);
+    const hide = () => setRevealed(false);
     const onVisibilityChange = () => {
-      if (document.visibilityState !== 'visible') hideSecret();
+      if (document.visibilityState !== 'visible') hide();
     };
-    window.addEventListener('blur', hideSecret);
+    window.addEventListener('blur', hide);
     document.addEventListener('visibilitychange', onVisibilityChange);
     return () => {
-      window.removeEventListener('blur', hideSecret);
+      window.removeEventListener('blur', hide);
       document.removeEventListener('visibilitychange', onVisibilityChange);
     };
   }, []);
 
   function revealOnPointerDown(event: PointerEvent<HTMLButtonElement>): void {
     if (event.button !== 0) return;
-    setSecretRevealed(true);
+    setRevealed(true);
   }
 
   function revealOnKeyDown(event: KeyboardEvent<HTMLButtonElement>): void {
     if (event.key !== ' ' && event.key !== 'Enter') return;
     event.preventDefault();
-    setSecretRevealed(true);
+    setRevealed(true);
   }
+
+  return (
+    <div className="secret-reveal-area">
+      {revealed ? (
+        <div className="secret-revealed-content" aria-live="polite">
+          <p className="game-card-instruction">{instruction}</p>
+          <p className="game-card-prompt">{prompt}</p>
+        </div>
+      ) : <p className="secret-hidden-message">เนื้อหานี้ถูกซ่อนไว้</p>}
+      <button
+        className="secret-reveal-button"
+        type="button"
+        aria-pressed={revealed}
+        aria-label="กดค้างเพื่อแอบดูโจทย์ลับ แล้วปล่อยเพื่อซ่อน"
+        onPointerDown={revealOnPointerDown}
+        onPointerUp={() => setRevealed(false)}
+        onPointerLeave={() => setRevealed(false)}
+        onPointerCancel={() => setRevealed(false)}
+        onLostPointerCapture={() => setRevealed(false)}
+        onKeyDown={revealOnKeyDown}
+        onKeyUp={() => setRevealed(false)}
+        onBlur={() => setRevealed(false)}
+      >
+        {revealed ? 'กำลังเปิดโจทย์ลับ · ปล่อยเพื่อซ่อน' : 'กดค้างเพื่อแอบดูโจทย์ลับ'}
+      </button>
+    </div>
+  );
+}
+
+export function GameplayScreen({
+  session, displayMode, isDevPreview, onStart, onContinue, onEnd, onRestart, onOtherGame, onHome,
+}: GameplayScreenProps) {
+  const [endConfirmationOpen, setEndConfirmationOpen] = useState(false);
+  const card = session.currentCard;
+  const isSecret = card?.isSecret === true;
+  const instruction = card
+    ? displayMode === 'tv' ? (card.tvText ?? '') : card.mobileText
+    : '';
 
   if (session.phase === 'rules') {
     return (
@@ -141,29 +172,7 @@ export function GameplayScreen({
         <h1 id="current-game-title">{isSecret ? 'การ์ดลับของวง' : 'ทำตามโจทย์นี้!'}</h1>
 
         {isSecret && displayMode === 'mobile' ? (
-          <div className="secret-reveal-area">
-            {secretRevealed ? (
-              <div className="secret-revealed-content" aria-live="polite">
-                <p className="game-card-instruction">{instruction}</p>
-                <p className="game-card-prompt">{card.prompt}</p>
-              </div>
-            ) : <p className="secret-hidden-message">เนื้อหานี้ถูกซ่อนไว้</p>}
-            <button
-              className="secret-reveal-button"
-              type="button"
-              aria-pressed={secretRevealed}
-              aria-label="กดค้างเพื่อแอบดูโจทย์ลับ แล้วปล่อยเพื่อซ่อน"
-              onPointerDown={revealOnPointerDown}
-              onPointerUp={() => setSecretRevealed(false)}
-              onPointerLeave={() => setSecretRevealed(false)}
-              onPointerCancel={() => setSecretRevealed(false)}
-              onKeyDown={revealOnKeyDown}
-              onKeyUp={() => setSecretRevealed(false)}
-              onBlur={() => setSecretRevealed(false)}
-            >
-              {secretRevealed ? 'กำลังเปิดโจทย์ลับ · ปล่อยเพื่อซ่อน' : 'กดค้างเพื่อแอบดูโจทย์ลับ'}
-            </button>
-          </div>
+          <SecretCardContent key={card.cardId} instruction={instruction} prompt={card.prompt} />
         ) : (
           <div className="game-card-content">
             <p className="game-card-instruction">{instruction}</p>
