@@ -536,14 +536,14 @@ button:disabled { cursor: not-allowed; }
   .home-footer { padding-bottom: 2px; }
 }
 
-.app-shell--reduced-motion,
-.app-shell--reduced-motion *,
-.app-shell--reduced-motion *::before,
-.app-shell--reduced-motion *::after {
-  scroll-behavior: auto !important;
-  animation-duration: 0.01ms !important;
-  animation-iteration-count: 1 !important;
-  transition-duration: 0.01ms !important;
+.app-shell.app-shell--reduced-motion,
+.app-shell.app-shell--reduced-motion *,
+.app-shell.app-shell--reduced-motion *::before,
+.app-shell.app-shell--reduced-motion *::after {
+  scroll-behavior: auto;
+  animation-duration: 0.01ms;
+  animation-iteration-count: 1;
+  transition-duration: 0.01ms;
 }
 
 /* Game selection action added with the Core Game Engine */
