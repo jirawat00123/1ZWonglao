@@ -42,7 +42,7 @@ function makeCard(overrides: Partial<GameCard> = {}): GameCard {
     prompt: 'คำถามทดสอบ',
     hasTimer: false,
     timerSeconds: null,
-    skipRule: 'ตามกติกาเกม',
+    skip: 'ตามกติกาเกม',
     penaltyText: 'ตามกติกาเกม',
     ...overrides,
   };
