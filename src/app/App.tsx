@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { applyPwaUpdate } from '../services/pwa/register-pwa';
 import {
   DEFAULT_PREFERENCES,
@@ -16,7 +16,9 @@ import {
   createGameSession,
   endGameSession,
   restartGameSession,
+  startChallengeTimer,
   startGameSession,
+  syncGameSessionTime,
   type GameSession,
 } from '../domain/game-engine/game-session';
 import { GameplayScreen } from '../features/gameplay/GameplayScreen';
@@ -74,6 +76,10 @@ export function App() {
   const settingsCloseRef = useRef<HTMLButtonElement>(null);
   const settingsPanelRef = useRef<HTMLElement>(null);
   const settingsTriggerRef = useRef<HTMLButtonElement>(null);
+
+  const reconcileGameSessionTime = useCallback((now: number) => {
+    setGameSession((current) => current ? syncGameSessionTime(current, now) : current);
+  }, []);
 
   const canBrowseGames = canContinueToGames({ mode: selectedMode, players: selectedPlayers });
   const selectedModeLabel = selectedMode ? MODE_DETAILS[selectedMode].title : '';
@@ -233,6 +239,16 @@ export function App() {
       void playTap();
     } catch (error) {
       devLog.warn('เริ่มเกมไม่สำเร็จ', { error });
+    }
+  }
+
+  function startChallengeCurrentTimer(): void {
+    if (!gameSession) return;
+    try {
+      setGameSession(startChallengeTimer(gameSession));
+      void playTap();
+    } catch (error) {
+      devLog.warn('เริ่มจับเวลา Challenge ไม่สำเร็จ', { error });
     }
   }
 
@@ -573,6 +589,8 @@ export function App() {
             displayMode={displayMode}
             isDevPreview={isDevPreview}
             onStart={startSelectedGame}
+            onStartChallengeTimer={startChallengeCurrentTimer}
+            onSyncTime={reconcileGameSessionTime}
             onContinue={continueGame}
             onEnd={finishCurrentGame}
             onRestart={replayCurrentGame}
