@@ -4,7 +4,7 @@
 **Base:** `feature/phase-3-core-game-engine`  
 **Base Commit:** `97c107eca15c6ef8a0eb4619d8ab6cb1d67ccbc9`  
 **วันที่เริ่ม:** 10 ธันวาคม 2026  
-**สถานะ:** เจ้าของผลิตภัณฑ์อนุมัติแผนแล้ว — Workstream A อยู่ระหว่างตรวจ CI; Workstream B–D ยังไม่เริ่ม
+**สถานะ:** Workstreams A–D implementation เสร็จแล้ว — CI ผ่านครบ; รอเจ้าของผลิตภัณฑ์ทดสอบ UAT
 
 ## ข้อกำหนดที่ยืนยันแล้ว
 
@@ -27,17 +27,17 @@
 - [x] บันทึกข้อกำหนด Challenge Timer เดินต่อเมื่อ Background
 - [x] จัดทำ Implementation Plan และ Acceptance Criteria
 - [x] เจ้าของผลิตภัณฑ์ตรวจและอนุมัติแผน Phase 4 เมื่อ 10 ธันวาคม 2026
-- [x] Workstream A — Domain State Machine & Clock (implementation เสร็จ รอ CI ยืนยัน)
-- [ ] Workstream B — Gameplay UI
-- [ ] Workstream C — Background / Lifecycle
-- [ ] Workstream D — Developer Preview & Tests
-- [ ] CI ผ่านครบทุกขั้นตอน
+- [x] Workstream A — Domain State Machine & Clock
+- [x] Workstream B — Gameplay UI สำหรับ Vote และ Challenge
+- [x] Workstream C — Background / Lifecycle และ Deadline Reconciliation
+- [x] Workstream D — Developer Preview และ Unit Tests
+- [x] CI ผ่านครบทุกขั้นตอน (GitHub Actions #40)
 - [ ] เจ้าของผลิตภัณฑ์ทดสอบ UAT บนอุปกรณ์จริง
 - [ ] เจ้าของผลิตภัณฑ์อนุมัติปิด Phase 4
 
 ## ขอบเขตการแก้ไขใน Commit เริ่มต้น
 
-Commit เริ่มต้นเพิ่มเฉพาะเอกสารแผน/สถานะ ต่อมามีการเริ่ม Workstream A เพื่อขยาย Game Engine และเพิ่ม Deadline Clock พร้อม Unit Tests
+Commit เริ่มต้นเพิ่มเฉพาะเอกสารแผน/สถานะ ต่อมาจึงพัฒนา Workstreams A–D ตามลำดับ
 
 ### Workstream A — Domain State Machine & Clock
 
@@ -54,11 +54,59 @@ Commit เริ่มต้นเพิ่มเฉพาะเอกสาร�
 - `src/domain/game-engine/deadline-clock.ts` (เพิ่มใหม่)
 - `tests/unit/game-session.test.ts` (เพิ่มกรณีทดสอบ Phase 4)
 
-**ข้อจำกัด:** Workstream A ยังไม่รวม UI Timer/Countdown หรือ Browser Lifecycle Event Handler; ส่วนดังกล่าวอยู่ใน Workstream B/C
+### Workstream B — Gameplay UI
 
-## CI
+- เพิ่ม UI สำหรับ Vote Countdown 3–2–1 และผล “ชี้เลย!”
+- เพิ่ม UI Challenge ทั่วไป, Challenge Timer Ready/Running และ “หมดเวลา!”
+- แสดงปุ่ม “ไปต่อ!” เฉพาะเมื่อ State Machine อนุญาต
+- เพิ่มการแสดงเวลาที่เหลือและข้อความตามสถานะกลไก
+- เพิ่ม Style Panel สำหรับ Vote/Challenge บน Layout เดิม
 
-รอผล GitHub Actions ของ Branch Phase 4 หลังเพิ่มเอกสารเริ่มต้น ไม่ถือว่า CI ผ่านจนกว่าจะตรวจผล Run จริง
+### Workstream C — Background / Lifecycle
+
+- UI ใช้ Absolute Deadline ที่เก็บอยู่ใน GameSession
+- ตรวจเวลาทุก 100 ms เพื่ออัปเดตตัวเลขบนหน้าจอ โดยไม่สะสม Tick
+- ตรวจเวลาอีกครั้งเมื่อ `visibilitychange`, `focus` และ `pageshow`
+- เมื่อกลับจาก Background หลัง Deadline ผ่านแล้ว ให้เปลี่ยนเป็น Waiting State ทันที
+- เมื่อจบเกม Deadline ถูกล้างและ Effect/Interval/Event Listener ถูก Cleanup
+
+### Workstream D — Developer Preview & Tests
+
+- เพิ่ม Developer Preview แยก 4 กลไก: Turn-based, Group Vote, Challenge ทั่วไป และ Challenge Timer
+- Challenge Timer Preview ใช้เวลาจากการ์ด 5 และ 10 วินาที
+- ข้อมูล Preview เป็น Source Code Mock สำหรับ Development Mode เท่านั้น ไม่ถูกเขียนลง Production JSON
+- เพิ่ม Unit Tests ตรวจ Preview Data และยืนยันว่า Production Bundle ไม่ถูกแก้
+
+**ไฟล์ Source และ Tests ที่เปลี่ยน**
+
+- `src/domain/game-engine/game-session.ts`
+- `src/domain/game-engine/deadline-clock.ts` (เพิ่มใหม่)
+- `src/features/gameplay/GameplayScreen.tsx`
+- `src/features/gameplay/gameplay.css`
+- `src/features/gameplay/dev-preview.ts`
+- `src/app/App.tsx`
+- `tests/unit/game-session.test.ts`
+- `tests/unit/dev-preview.test.ts` (เพิ่มใหม่)
+
+**ข้อจำกัดที่ยังต้องทดสอบบนอุปกรณ์จริง:** การพักหน้าเว็บ/สลับแอปและการกลับมาแสดงสถานะถูกต้อง รวมถึงการแสดงผลบน Mobile, Desktop และ TV Layout ต้องผ่าน UAT ของเจ้าของผลิตภัณฑ์
+
+## CI — 10 ธันวาคม 2026
+
+**ผลล่าสุด: ผ่านครบทุกขั้นตอน** บน Node.js 26.13.1
+
+- `npm run lint`: ผ่าน
+- `npm run typecheck`: ผ่าน
+- `npm run test`: ผ่าน 50 Tests / 8 Test Files
+- `npm run validate:content`: ผ่าน
+- `npm run build`: ผ่าน
+
+Run: [GitHub Actions #40](https://github.com/jirawat00123/1ZWonglao/actions/runs/48469964678)
+
+ก่อนหน้านี้ CI #39 พบ Test assertion ที่เรียงค่าระยะเวลาแบบ String; แก้เป็น Numeric Sort แล้วตรวจซ้ำผ่านทั้งหมดใน #40
+
+## สถานะ UAT
+
+ยังไม่ถือว่า Phase 4 ผ่าน UAT จนกว่าเจ้าของผลิตภัณฑ์จะทดสอบบนอุปกรณ์จริง โดยเฉพาะ Background Timer และการค้างหน้าจอ Vote/Timeout ตามรายการใน PHASE-4-PLAN.md
 
 ## ข้อกำหนด Git
 
