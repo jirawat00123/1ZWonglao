@@ -2,7 +2,7 @@
 
 **Branch:** `feature/phase-2-content-system-validation`  
 **Base:** `feature/phase-1-responsive-app-shell-rev1`  
-**สถานะ:** UAT ผ่านแล้ว — รอเจ้าของผลิตภัณฑ์อนุมัติปิด Phase 2 (ยังไม่ Merge เข้า `main`)
+**สถานะ:** ปิด Phase 2 อย่างเป็นทางการแล้ว — UAT และ CI ผ่านครบ เจ้าของผลิตภัณฑ์อนุมัติเมื่อ 10 ธันวาคม 2026 (ยังไม่ Merge เข้า `main`)
 
 ## เป้าหมาย
 
@@ -62,7 +62,7 @@
 - [x] Unit Tests ครอบคลุม Loader, Filter และ Validation
 - [x] `npm run validate:content`, `npm run lint`, `npm run typecheck`, `npm run test`, `npm run build` ผ่าน CI บน Node.js 26.x
 - [x] เจ้าของผลิตภัณฑ์ทดสอบ UAT หน้าเลือกโหมด จำนวนผู้เล่น คลังเกมว่าง และรูปแบบหน้าจอ Desktop/Mobile/TV ผ่านแล้ว — 10 ธันวาคม 2026
-- [ ] เจ้าของผลิตภัณฑ์อนุมัติปิด Phase 2
+- [x] เจ้าของผลิตภัณฑ์อนุมัติปิด Phase 2 อย่างเป็นทางการ — 10 ธันวาคม 2026
 
 ## บันทึก UAT — 10 ธันวาคม 2026
 
@@ -99,4 +99,4 @@
 
 Run: [GitHub Actions #12](https://github.com/jirawat00123/1ZWonglao/actions/runs/48463027669)
 
-**สถานะถัดไป:** รอเจ้าของผลิตภัณฑ์อนุมัติปิด Phase 2 ก่อนเริ่มขั้นตอนปิดเฟสหรือ Merge ใด ๆ
+**ผลการปิดเฟส:** Phase 2 ปิดสมบูรณ์เมื่อ 10 ธันวาคม 2026 ตามการอนุมัติของเจ้าของผลิตภัณฑ์ โดยเก็บ branch `feature/phase-2-content-system-validation` ไว้เป็นหลักฐานการพัฒนาและ UAT; ไม่มีการสร้าง PR, Merge เข้า `main` หรือเปลี่ยนแปลง `main` ในขั้นตอนนี้
