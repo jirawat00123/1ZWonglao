@@ -2,7 +2,7 @@
 
 **Branch:** `feature/phase-4-vote-challenge-mechanics`  
 **Base:** `feature/phase-3-core-game-engine`  
-**สถานะ:** Workstreams A–D implementation เสร็จแล้วและ CI ผ่าน — รอเจ้าของผลิตภัณฑ์ทดสอบ UAT  
+**สถานะ:** Implementation และ CI ผ่าน; เจ้าของผลิตภัณฑ์รายงาน UAT ผ่านเมื่อ 10 ธันวาคม 2026 — รออนุมัติปิด Phase 4  
 **วันที่เริ่มวางแผน:** 10 ธันวาคม 2026  
 **อ้างอิงหลัก:** Development Plan v1.2 และ Product Specification v1.2
 
@@ -268,20 +268,20 @@ CI ต้องผ่านทุกขั้นตอนบน Branch งาน
 
 เกณฑ์ตรวจรับโดยเจ้าของผลิตภัณฑ์:
 
-- [ ] Group Vote เริ่ม Countdown อัตโนมัติเมื่อการ์ดแสดง
-- [ ] Countdown แสดง 3–2–1 และตามด้วย “ชี้เลย!”
-- [ ] Vote Result ค้างจนผู้เล่นกดไปต่อ
-- [ ] Challenge ทั่วไปเล่นได้โดยไม่มี Timer
-- [ ] Challenge Timer เริ่มเมื่อผู้เล่นกดเท่านั้น
-- [ ] Timer ใช้ระยะเวลาจาก Content โดยผู้เล่นแก้ระหว่างเล่นไม่ได้
-- [ ] Timer เดินต่อเมื่อแอป/แท็บอยู่ Background หรือหน้าจอพัก
-- [ ] เมื่อกลับมาหลังครบเวลาแสดง “หมดเวลา!” ถูกต้อง
-- [ ] Timeout ค้างจนผู้เล่นกดไปต่อ
-- [ ] Manual End, Restart และ Deck Exhaustion ทำงานร่วมกับกลไกใหม่ได้
-- [ ] Mobile, Desktop และ TV Layout ผ่านการทดสอบ
-- [ ] Production JSON ไม่มี Developer Preview Data
-- [ ] CI ผ่านครบทุกขั้นตอน
-- [ ] เจ้าของผลิตภัณฑ์ทดสอบ UAT และอนุมัติปิด Phase 4
+- [x] Group Vote เริ่ม Countdown อัตโนมัติเมื่อการ์ดแสดง
+- [x] Countdown แสดง 3–2–1 และตามด้วย “ชี้เลย!”
+- [x] Vote Result ค้างจนผู้เล่นกดไปต่อ
+- [x] Challenge ทั่วไปเล่นได้โดยไม่มี Timer
+- [x] Challenge Timer เริ่มเมื่อผู้เล่นกดเท่านั้น
+- [x] Timer ใช้ระยะเวลาจาก Content โดยผู้เล่นแก้ระหว่างเล่นไม่ได้
+- [x] Timer เดินต่อเมื่อแอป/แท็บอยู่ Background หรือหน้าจอพัก
+- [x] เมื่อกลับมาหลังครบเวลาแสดง “หมดเวลา!” ถูกต้อง
+- [x] Timeout ค้างจนผู้เล่นกดไปต่อ
+- [x] Manual End, Restart และ Deck Exhaustion ทำงานร่วมกับกลไกใหม่ได้
+- [x] Mobile, Desktop และ TV Layout ผ่านการทดสอบ
+- [x] Production JSON ไม่มี Developer Preview Data
+- [x] CI ผ่านครบทุกขั้นตอน
+- [x] เจ้าของผลิตภัณฑ์ทดสอบ UAT ผ่านเมื่อ 10 ธันวาคม 2026 (ยังรอการอนุมัติปิด Phase 4)
 
 ---
 
