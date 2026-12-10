@@ -4,7 +4,7 @@
 **Base:** `feature/phase-3-core-game-engine`  
 **Base Commit:** `97c107eca15c6ef8a0eb4619d8ab6cb1d67ccbc9`  
 **วันที่เริ่ม:** 10 ธันวาคม 2026  
-**สถานะ:** เจ้าของผลิตภัณฑ์รายงาน UAT ผ่านเมื่อ 10 ธันวาคม 2026 — รออนุมัติปิด Phase 4
+**สถานะ:** ปิด Development Phase 4 อย่างเป็นทางการเมื่อ 10 ธันวาคม 2026 หลัง CI ผ่าน, UAT ผ่าน และได้รับอนุมัติจากเจ้าของผลิตภัณฑ์
 
 ## ข้อกำหนดที่ยืนยันแล้ว
 
@@ -33,7 +33,7 @@
 - [x] Workstream D — Developer Preview และ Unit Tests
 - [x] CI ผ่านครบทุกขั้นตอน (GitHub Actions #40)
 - [x] เจ้าของผลิตภัณฑ์รายงานผล UAT ผ่านเมื่อ 10 ธันวาคม 2026
-- [ ] เจ้าของผลิตภัณฑ์อนุมัติปิด Phase 4
+- [x] เจ้าของผลิตภัณฑ์อนุมัติปิด Phase 4 เมื่อ 10 ธันวาคม 2026
 
 ## ขอบเขตการแก้ไขใน Commit เริ่มต้น
 
@@ -92,7 +92,7 @@ Commit เริ่มต้นเพิ่มเฉพาะเอกสาร�
 
 ## CI — 10 ธันวาคม 2026
 
-**ผลล่าสุด: ผ่านครบทุกขั้นตอน** บน Node.js 26.13.1
+**ผลล่าสุด: ผ่านครบทุกขั้นตอน** บน Node.js 26.13.1 โดย CI #44 (Commit `da4d4b4`) ยืนยัน `lint`, `typecheck`, unit tests, content validation และ production build ผ่านทั้งหมด
 
 - `npm run lint`: ผ่าน
 - `npm run typecheck`: ผ่าน
@@ -101,7 +101,8 @@ Commit เริ่มต้นเพิ่มเฉพาะเอกสาร�
 - `npm run build`: ผ่าน
 
 Run: [GitHub Actions #40](https://github.com/jirawat00123/1ZWonglao/actions/runs/48469964678)  
-Run ล่าสุดหลังบันทึกสถานะ Implementation: [GitHub Actions #42](https://github.com/jirawat00123/1ZWonglao/actions/runs/48470144044)
+Run หลังบันทึกสถานะ Implementation: [GitHub Actions #42](https://github.com/jirawat00123/1ZWonglao/actions/runs/48470144044)  
+Run ล่าสุดก่อนอนุมัติปิด Phase: [GitHub Actions #44](https://github.com/jirawat00123/1ZWonglao/actions/runs/48470774883) — ผ่านครบทุกขั้นตอน
 
 ก่อนหน้านี้ CI #39 พบ Test assertion ที่เรียงค่าระยะเวลาแบบ String; แก้เป็น Numeric Sort แล้วตรวจซ้ำผ่านทั้งหมดใน #40
 
@@ -111,7 +112,15 @@ Run ล่าสุดหลังบันทึกสถานะ Implementati
 
 ## สถานะการอนุมัติปิด Phase
 
-รอเจ้าของผลิตภัณฑ์อนุมัติปิด Phase 4 โดยยังไม่มีการ Merge เข้า `main`
+<escape>**ปิด Phase 4 อย่างเป็นทางการแล้ว — 10 ธันวาคม 2026**</escape>
+
+เจ้าของผลิตภัณฑ์อนุมัติปิด Phase 4 หลังยืนยัน UAT ผ่าน และตรวจสอบว่า CI ล่าสุด (#44) ผ่านครบทุกขั้นตอนแล้ว
+
+- Implementation: ผ่านครบ Workstreams A–D
+- CI: ผ่านครบทุกขั้นตอนใน GitHub Actions #44
+- UAT: เจ้าของผลิตภัณฑ์รายงานผ่านเมื่อ 10 ธันวาคม 2026
+- Approval: ได้รับอนุมัติปิด Phase 4 เมื่อ 10 ธันวาคม 2026
+- Git: คงการพัฒนาบน Branch Phase 4 โดยไม่มีการ Merge เข้า `main` และไม่มีการสร้าง PR
 
 ## ข้อกำหนด Git
 
