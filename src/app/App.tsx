@@ -246,7 +246,10 @@ export function App() {
         return;
       }
 
-      if (settingsOpen) return;
+      const activeDialog = document.querySelector(
+        '[role="dialog"][aria-modal="true"], [role="alertdialog"][aria-modal="true"]',
+      );
+      if (settingsOpen || activeDialog) return;
       if (['Escape', 'Back', 'BrowserBack', 'GoBack'].includes(event.key)) {
         if (screen === 'games') {
           setScreen('home');
@@ -314,8 +317,10 @@ export function App() {
     return true;
   }
 
-  function playPreparedSfx(name: SfxName): void {
-    if (preferences.sfxEnabled) sfxEngine.play(name, preferences.sfxVolume);
+  async function playPreparedSfx(name: SfxName): Promise<void> {
+    if (!preferences.sfxEnabled) return;
+    const unlocked = await sfxEngine.unlock();
+    if (unlocked) sfxEngine.play(name, preferences.sfxVolume);
   }
 
   function playHaptics(event: HapticsEvent, force = false): 'played' | 'unsupported' | 'disabled' {
