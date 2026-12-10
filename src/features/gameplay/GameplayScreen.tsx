@@ -341,7 +341,7 @@ export function GameplayScreen({
         )}
 
         <div className="game-card-extra">
-          <p><strong>กติกาการข้าม:</strong> {card.skipRule}</p>
+          <p><strong>กติกาการข้าม:</strong> {card.skip}</p>
           <p><strong>บทลงโทษตามกติกา:</strong> {card.penaltyText}</p>
         </div>
       </article>
