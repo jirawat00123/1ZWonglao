@@ -1,6 +1,7 @@
 import type { ContentSelection, GameAvailability, GameCard, GameDefinition, WheelCategoryDefinition } from '../content/types';
 import { createDeadline, isDeadlineReached, VOTE_COUNTDOWN_DURATION_MS, getRemainingSeconds } from './deadline-clock';
 import { shuffleCards } from './shuffle-bag';
+import { getWheelStopRotationDegrees } from './wheel-geometry';
 
 export type GameSessionPhase =
   | 'rules'
@@ -191,9 +192,8 @@ export function spinWheelSession(session: GameSession, random: () => number = Ma
   const choices = session.cards.filter((card) => category.cardIds.includes(card.cardId));
   const card = choices[sampleIndex(choices.length, random)];
   if (!card) throw new GameSessionError('หมวดหมู่นี้ไม่มีการ์ดที่พร้อมเล่น');
-  const center = categories.indexOf(category) * 45;
-  const offset = ((session.wheelRotationDegrees % 360) + 360) % 360;
-  const target = (360 - ((center + offset) % 360)) % 360;
+  const categoryIndex = categories.indexOf(category);
+  const target = getWheelStopRotationDegrees(categoryIndex, session.wheelRotationDegrees);
   return { ...session, phase: 'wheel-spinning', currentCard: null, deadlineAt: createDeadline(now, spinDurationMs),
     wheelSelectedCategory: category, wheelSelectedCard: card,
     wheelRotationDegrees: session.wheelRotationDegrees + 1_800 + target,

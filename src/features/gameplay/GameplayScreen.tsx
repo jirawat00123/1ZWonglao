@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties, KeyboardEvent, PointerEvent, TransitionEvent } from 'react';
 import { getWheelLabelLayout } from './wheel-label-layout';
 import type { DeviceMode } from '../../domain/content/types';
+import { WHEEL_SECTOR_ANGLE_DEGREES } from '../../domain/game-engine/wheel-geometry';
 import type { HapticsEvent } from '../../services/haptics/haptics-adapter';
 import { SFX_EVENT_SOUND_MAP } from '../../services/audio/sfx-engine';
 import { devLog } from '../../services/debug/dev-logger';
@@ -413,7 +414,7 @@ export function GameplayScreen({
                 }}
               >
                 {session.wheelCategories.map((category, index) => {
-                  const angle = index * 45;
+                  const angle = index * WHEEL_SECTOR_ANGLE_DEGREES;
                   const labelLayout = getWheelLabelLayout(category.label);
                   const labelStyle = {
                     transform: `translate(-50%,-50%) rotate(${angle}deg) translateY(var(--wheel-label-offset)) rotate(-90deg)`,
