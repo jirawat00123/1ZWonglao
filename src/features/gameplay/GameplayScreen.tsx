@@ -285,6 +285,11 @@ export function GameplayScreen({
     const elapsedMs = wheelAnimationStartedAtRef.current === null
       ? null
       : Math.round(performance.now() - wheelAnimationStartedAtRef.current);
+    const normalizedStopAngle = ((session.wheelRotationDegrees % 360) + 360) % 360;
+    const selectedCategoryIndex = session.wheelCategories.findIndex(
+      (category) => category.categoryId === session.wheelSelectedCategory?.categoryId,
+    );
+    const pointerSectorIndex = Math.round(((360 - normalizedStopAngle) % 360) / 45) % 8;
     if (wheelAnimationWatchdogRef.current !== null) {
       window.clearTimeout(wheelAnimationWatchdogRef.current);
       wheelAnimationWatchdogRef.current = null;
@@ -294,7 +299,11 @@ export function GameplayScreen({
       cssElapsedSeconds: event.elapsedTime,
       expectedDurationMs: session.wheelSpinDurationMs,
       stopAngleDegrees: session.wheelRotationDegrees,
+      normalizedStopAngleDegrees: normalizedStopAngle,
       selectedCategory: session.wheelSelectedCategory?.categoryId,
+      selectedCategoryIndex,
+      pointerSectorIndex,
+      pointerSectorMatchesResult: selectedCategoryIndex === pointerSectorIndex,
       selectedCardId: session.wheelSelectedCard?.cardId,
       animationCompleted: true,
     });

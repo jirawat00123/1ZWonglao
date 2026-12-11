@@ -88,8 +88,10 @@ describe('Random Wheel Session', () => {
 
       const stopAngle = ((session.wheelRotationDegrees % 360) + 360) % 360;
       const expectedStopAngle = (360 - index * 45) % 360;
+      const pointerSectorIndex = Math.round(((360 - stopAngle) % 360) / 45) % 8;
       expect(session.wheelSelectedCategory?.categoryId).toBe(`CAT-${index + 1}`);
       expect(stopAngle).toBe(expectedStopAngle);
+      expect(pointerSectorIndex).toBe(index);
     }
   });
 
