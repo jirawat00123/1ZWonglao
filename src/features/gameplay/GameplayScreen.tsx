@@ -414,9 +414,9 @@ export function GameplayScreen({
               >
                 {session.wheelCategories.map((category, index) => {
                   const angle = index * 45;
-                  const labelLayout = getWheelLabelLayout(category.label, index);
+                  const labelLayout = getWheelLabelLayout(category.label);
                   const labelStyle = {
-                    transform: `translate(-50%,-50%) rotate(${angle}deg) translateY(var(--wheel-label-offset)) rotate(${labelLayout.counterRotationDegrees}deg)`,
+                    transform: `translate(-50%,-50%) rotate(${angle}deg) translateY(var(--wheel-label-offset)) rotate(-90deg)`,
                     '--wheel-label-grapheme-inverse': String(1 / labelLayout.graphemeCount),
                   } as CSSProperties;
 
