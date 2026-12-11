@@ -102,7 +102,6 @@ export function App() {
     if (typeof window.matchMedia !== 'function') return;
     const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
     const syncSystemPreference = () => setSystemPrefersReducedMotion(mediaQuery.matches);
-    syncSystemPreference();
     mediaQuery.addEventListener('change', syncSystemPreference);
     return () => mediaQuery.removeEventListener('change', syncSystemPreference);
   }, []);

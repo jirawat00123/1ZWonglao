@@ -328,7 +328,7 @@ export function GameplayScreen({
                 {session.wheelCategories.map((category, index) => {
                   const angle = 22.5 + index * 45;
                   return <span className="wheel-label" key={category.categoryId}
-                    style={{transform:`translate(-50%,-50%) rotate(${angle}deg) translateY(calc(var(--wheel-label-radius, 108px) * -1)) rotate(-${angle}deg)`}}>
+                    style={{transform:`translate(-50%,-50%) rotate(${angle}deg) translateY(var(--wheel-label-offset, -108px)) rotate(-${angle}deg)`}}>
                     {category.label}
                   </span>;
                 })}

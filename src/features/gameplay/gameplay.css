@@ -91,7 +91,7 @@
 .wheel-game-screen .playing-progress{color:var(--soft)}
 .wheel-play-layout{display:grid;flex:1;grid-template-columns:minmax(340px,.92fr) minmax(0,1.08fr);align-items:center;gap:clamp(24px,4vw,54px)}
 .wheel-main{display:grid;justify-items:center;gap:14px;min-width:0}
-.wheel-stage{--wheel-label-radius:108px;position:relative;width:min(36vw,420px);aspect-ratio:1;margin:0 auto;isolation:isolate}
+.wheel-stage{--wheel-label-offset:-108px;position:relative;width:min(36vw,420px);aspect-ratio:1;margin:0 auto;isolation:isolate}
 .wheel-stage::before{position:absolute;z-index:-1;inset:-11px;border-radius:50%;background:conic-gradient(from -20deg,var(--acid),#ff6248,#a76dff,#35c4d7,var(--acid));content:"";filter:drop-shadow(0 12px 12px rgb(0 0 0 / 42%))}
 .wheel-stage::after{position:absolute;z-index:0;inset:-4px;border:2px solid rgb(255 255 255 / 28%);border-radius:50%;content:"";pointer-events:none}
 .wheel-pointer{position:absolute;z-index:5;top:-18px;left:50%;transform:translateX(-50%);color:#fff;font-size:2.1rem;line-height:1;filter:drop-shadow(0 3px 2px #000)}
@@ -126,12 +126,12 @@
  .wheel-play-layout{grid-template-columns:minmax(0,1fr);gap:14px}
  .wheel-result-area.has-result{order:-1}
  .wheel-result-area.is-empty{display:none}
- .wheel-stage{--wheel-label-radius:108px;width:min(82vw,360px)}
+ .wheel-stage{--wheel-label-offset:-108px;width:min(82vw,360px)}
  .wheel-label{width:clamp(72px,20vw,88px);font-size:clamp(.58rem,2vw,.72rem)}
  .wheel-result-card{min-height:0;max-height:none}
 }
 @media(max-width:420px){
- .wheel-stage{--wheel-label-radius:96px;width:min(82vw,320px)}
+ .wheel-stage{--wheel-label-offset:-96px;width:min(82vw,320px)}
  .wheel-label{width:74px;min-height:44px;font-size:.56rem}
  .wheel-center-button{width:88px;height:88px}
  .wheel-center-icon{font-size:2rem}
