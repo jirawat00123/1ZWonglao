@@ -426,7 +426,7 @@ export function GameplayScreen({
                   const angle = index * 45;
                   const labelLayout = getWheelLabelLayout(category.label);
                   const labelStyle = {
-                    transform: `translate(-50%,-50%) rotate(${angle}deg) translateY(var(--wheel-label-offset)) rotate(-90deg)`,
+                    transform: `translate(-50%,-50%) rotate(${angle}deg) translateY(var(--wheel-label-offset)) rotate(${-angle}deg)`,
                     '--wheel-label-grapheme-count': String(labelLayout.graphemeCount),
                   } as CSSProperties;
 
