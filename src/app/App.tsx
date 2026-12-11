@@ -795,7 +795,6 @@ export function App() {
             isDevPreview={isDevPreview}
             onStart={startSelectedGame}
             onSpinWheel={spinCurrentWheel}
-            reducedMotion={reducedMotion}
             onStartChallengeTimer={startChallengeCurrentTimer}
             onSyncTime={reconcileGameSessionTime}
             onContinue={continueGame}

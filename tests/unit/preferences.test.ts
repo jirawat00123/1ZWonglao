@@ -37,7 +37,7 @@ describe('การจำค่าตั้งค่าเสียง, Haptics 
   it('ย้ายค่าจากเวอร์ชัน 1 ไปเวอร์ชัน 2 โดยรักษาค่าเสียง/Haptics และตั้ง Reduced Motion เป็นปิด', () => {
     const storage = new MemoryStorage();
     storage.setItem(LEGACY_PREFERENCES_KEY, JSON.stringify({
-      soundEnabled: false,
+      sfxEnabled: false,
       sfxVolume: 0.4,
       hapticsEnabled: false,
     }));
