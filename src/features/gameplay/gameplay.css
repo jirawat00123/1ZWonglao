@@ -91,13 +91,13 @@
 .wheel-game-screen .playing-progress{color:var(--soft)}
 .wheel-play-layout{display:grid;flex:1;grid-template-columns:minmax(340px,.92fr) minmax(0,1.08fr);align-items:center;gap:clamp(24px,4vw,54px)}
 .wheel-main{display:grid;justify-items:center;gap:14px;min-width:0}
-.wheel-stage{--wheel-label-offset:-108px;display:block;min-inline-size:0;border:0;padding:0;position:relative;width:min(36vw,420px);aspect-ratio:1;margin:0 auto;isolation:isolate}
+.wheel-stage{--wheel-label-offset:-clamp(112px,31vw,134px);--wheel-label-length:120px;--wheel-label-font-unit:133px;display:block;min-inline-size:0;border:0;padding:0;position:relative;width:min(36vw,420px);aspect-ratio:1;margin:0 auto;isolation:isolate}
 .wheel-stage::before{position:absolute;z-index:-1;inset:-11px;border-radius:50%;background:conic-gradient(from -20deg,var(--acid),#ff6248,#a76dff,#35c4d7,var(--acid));content:"";filter:drop-shadow(0 12px 12px rgb(0 0 0 / 42%))}
 .wheel-stage::after{position:absolute;z-index:0;inset:-4px;border:2px solid rgb(255 255 255 / 28%);border-radius:50%;content:"";pointer-events:none}
 .wheel-pointer{position:absolute;z-index:5;top:-18px;left:50%;transform:translateX(-50%);color:#fff;font-size:2.1rem;line-height:1;filter:drop-shadow(0 3px 2px #000)}
 .wheel-disc{position:absolute;inset:0;overflow:hidden;border:9px solid #171717;border-radius:50%;background:conic-gradient(from -22.5deg,#e34f50 0deg 45deg,#e98932 45deg 90deg,#d8b92e 90deg 135deg,#63a947 135deg 180deg,#279f91 180deg 225deg,#278db8 225deg 270deg,#5b66c8 270deg 315deg,#9855b4 315deg 360deg);box-shadow:0 12px 0 #050505,0 0 0 2px rgb(255 255 255 / 18%),inset 0 0 0 2px rgb(255 255 255 / 30%);transition-property:transform;transition-timing-function:cubic-bezier(.08,.82,.12,1);will-change:transform}
 .wheel-disc::before{position:absolute;inset:11px;border:1px dashed rgb(255 255 255 / 42%);border-radius:50%;content:"";pointer-events:none}
-.wheel-label{position:absolute;top:50%;left:50%;display:grid;width:clamp(74px,8vw,92px);min-height:48px;place-items:center;border:0;padding:0;background:transparent;color:#fff;font-size:clamp(.58rem,1.3vw,.74rem);font-weight:950;line-height:1.2;text-align:center;text-shadow:0 1px 2px rgb(0 0 0 / 72%);overflow-wrap:anywhere}
+.wheel-label{position:absolute;top:50%;left:50%;display:block;width:var(--wheel-label-length);border:0;padding:0;background:transparent;color:#fff;font-size:min(12px,calc(var(--wheel-label-font-unit) * var(--wheel-label-grapheme-inverse)));font-weight:950;line-height:1.1;text-align:start;text-shadow:0 1px 2px rgb(0 0 0 / 72%);white-space:nowrap;overflow:visible}
 .wheel-center-button{position:absolute;z-index:4;top:50%;left:50%;display:flex;width:clamp(92px,10vw,116px);height:clamp(92px,10vw,116px);flex-direction:column;align-items:center;justify-content:center;gap:0;transform:translate(-50%,-50%);border:5px solid #171717;border-radius:50%;outline:2px solid var(--acid);background:radial-gradient(circle at 34% 25%,#383f2b 0,#1b2115 58%,#10120d 100%);color:var(--acid);cursor:pointer;box-shadow:0 0 0 5px rgb(0 0 0 / 40%),0 0 26px rgb(217 255 67 / 30%),inset 0 2px 7px rgb(255 255 255 / 14%);transition:transform 140ms ease,box-shadow 140ms ease,background 140ms ease}
 .wheel-center-button:hover:not(:disabled){transform:translate(-50%,-50%) scale(1.06);box-shadow:0 0 0 5px rgb(0 0 0 / 40%),0 0 34px rgb(217 255 67 / 48%),inset 0 2px 7px rgb(255 255 255 / 18%)}
 .wheel-center-button:active:not(:disabled){transform:translate(-50%,-50%) scale(.97)}
@@ -126,13 +126,11 @@
  .wheel-play-layout{grid-template-columns:minmax(0,1fr);gap:14px}
  .wheel-result-area.has-result{order:-1}
  .wheel-result-area.is-empty{display:none}
- .wheel-stage{--wheel-label-offset:-108px;width:min(82vw,360px)}
- .wheel-label{width:clamp(72px,20vw,88px);font-size:clamp(.58rem,2vw,.72rem)}
+ .wheel-stage{--wheel-label-offset:-112px;--wheel-label-length:108px;--wheel-label-font-unit:120px;width:min(82vw,360px)}
  .wheel-result-card{min-height:0;max-height:none}
 }
 @media(max-width:420px){
- .wheel-stage{--wheel-label-offset:-96px;width:min(82vw,320px)}
- .wheel-label{width:74px;min-height:44px;font-size:.56rem}
+ .wheel-stage{--wheel-label-offset:-96px;--wheel-label-length:94px;--wheel-label-font-unit:104px;width:min(82vw,320px)}
  .wheel-center-button{width:88px;height:88px}
  .wheel-center-icon{font-size:2rem}
  .wheel-center-label{font-size:.66rem}

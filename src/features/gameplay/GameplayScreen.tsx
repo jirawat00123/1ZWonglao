@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import type { KeyboardEvent, PointerEvent, TransitionEvent } from 'react';
+import type { CSSProperties, KeyboardEvent, PointerEvent, TransitionEvent } from 'react';
+import { getWheelLabelLayout } from './wheel-label-layout';
 import type { DeviceMode } from '../../domain/content/types';
 import type { HapticsEvent } from '../../services/haptics/haptics-adapter';
 import { SFX_EVENT_SOUND_MAP } from '../../services/audio/sfx-engine';
@@ -413,10 +414,17 @@ export function GameplayScreen({
               >
                 {session.wheelCategories.map((category, index) => {
                   const angle = index * 45;
-                  return <span className="wheel-label" key={category.categoryId}
-                    style={{transform:`translate(-50%,-50%) rotate(${angle}deg) translateY(var(--wheel-label-offset, -108px)) rotate(-${angle}deg)`}}>
-                    {category.label}
-                  </span>;
+                  const labelLayout = getWheelLabelLayout(category.label, index);
+                  const labelStyle = {
+                    transform: `translate(-50%,-50%) rotate(${angle}deg) translateY(var(--wheel-label-offset)) rotate(${labelLayout.counterRotationDegrees}deg)`,
+                    '--wheel-label-grapheme-inverse': String(1 / labelLayout.graphemeCount),
+                  } as CSSProperties;
+
+                  return (
+                    <span className="wheel-label" key={category.categoryId} style={labelStyle}>
+                      {labelLayout.text}
+                    </span>
+                  );
                 })}
               </div>
               <button className={`wheel-center-button ${spinning ? 'is-spinning' : ''}`}
