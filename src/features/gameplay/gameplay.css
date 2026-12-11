@@ -84,16 +84,60 @@
 .dev-preview-actions .dev-preview-button{min-height:54px}
 @media(max-width:600px){.dev-preview-actions{grid-template-columns:1fr}}
 
-/* Phase 6 — dedicated Random Wheel presentation */
-.wheel-game-screen{align-items:stretch}
-.wheel-stage{position:relative;width:min(78vw,360px);aspect-ratio:1;margin:8px auto 0}
-.wheel-pointer{position:absolute;z-index:3;top:-13px;left:50%;transform:translateX(-50%);color:var(--acid);font-size:2rem;line-height:1;text-shadow:0 2px 3px #000}
-.wheel-disc{position:absolute;inset:0;overflow:hidden;border:8px solid var(--line-strong);border-radius:50%;background:conic-gradient(#37402b 0deg 45deg,#30352b 45deg 90deg,#46302c 90deg 135deg,#3a303e 135deg 180deg,#303b40 180deg 225deg,#3b3a2c 225deg 270deg,#40332d 270deg 315deg,#303e35 315deg 360deg);box-shadow:0 9px 0 #000,0 0 0 5px rgb(255 255 255 / 5%);transition-property:transform;transition-timing-function:cubic-bezier(.08,.82,.12,1);will-change:transform}
-.wheel-disc::after{position:absolute;top:50%;left:50%;width:56px;height:56px;transform:translate(-50%,-50%);border:5px solid var(--line-strong);border-radius:50%;background:var(--acid);content:""}
-.wheel-label{position:absolute;top:50%;left:50%;display:grid;width:94px;min-height:48px;place-items:center;color:#fff;font-size:clamp(.58rem,2.2vw,.72rem);font-weight:950;line-height:1.2;text-align:center;text-shadow:0 1px 3px #000;overflow-wrap:anywhere}
-.wheel-status{min-height:28px;margin:2px auto 0;color:var(--acid);font-size:.9rem;font-weight:950;text-align:center}
-.wheel-result-card{min-height:220px;flex:0 1 auto;gap:14px}
-.wheel-result-card h1{max-width:740px;font-size:clamp(1.15rem,3.8vw,2rem);line-height:1.35}
-.wheel-result-card .game-card-prompt{font-size:clamp(1rem,2.5vw,1.45rem)}
-@media(max-width:420px){.wheel-stage{width:min(82vw,320px)}.wheel-label{width:78px;font-size:.58rem}.wheel-result-card{padding:17px 13px}}
-@media(prefers-reduced-motion:reduce){.wheel-disc{transition-duration:120ms!important}}
+/* Phase 6 — Random Wheel, centered arcade-style interaction */
+.wheel-game-screen{width:min(100%,1120px);min-height:calc(100dvh - 142px);gap:14px;padding:8px 0 22px}
+.wheel-game-screen .playing-toolbar{padding:0 2px 12px;border-bottom:1px solid var(--line)}
+.wheel-game-screen .playing-game-name{color:var(--acid);font-size:1rem;letter-spacing:.015em}
+.wheel-game-screen .playing-progress{color:var(--soft)}
+.wheel-play-layout{display:grid;flex:1;grid-template-columns:minmax(340px,.92fr) minmax(0,1.08fr);align-items:center;gap:clamp(24px,4vw,54px)}
+.wheel-main{display:grid;justify-items:center;gap:14px;min-width:0}
+.wheel-stage{--wheel-label-radius:108px;position:relative;width:min(36vw,420px);aspect-ratio:1;margin:0 auto;isolation:isolate}
+.wheel-stage::before{position:absolute;z-index:-1;inset:-11px;border-radius:50%;background:conic-gradient(from -20deg,var(--acid),#ff6248,#a76dff,#35c4d7,var(--acid));content:"";filter:drop-shadow(0 12px 12px rgb(0 0 0 / 42%))}
+.wheel-stage::after{position:absolute;z-index:0;inset:-4px;border:2px solid rgb(255 255 255 / 28%);border-radius:50%;content:"";pointer-events:none}
+.wheel-pointer{position:absolute;z-index:5;top:-18px;left:50%;transform:translateX(-50%);color:#fff;font-size:2.1rem;line-height:1;filter:drop-shadow(0 3px 2px #000)}
+.wheel-disc{position:absolute;inset:0;overflow:hidden;border:9px solid #171717;border-radius:50%;background:conic-gradient(from -22.5deg,#e34f50 0deg 45deg,#e98932 45deg 90deg,#d8b92e 90deg 135deg,#63a947 135deg 180deg,#279f91 180deg 225deg,#278db8 225deg 270deg,#5b66c8 270deg 315deg,#9855b4 315deg 360deg);box-shadow:0 12px 0 #050505,0 0 0 2px rgb(255 255 255 / 18%),inset 0 0 0 2px rgb(255 255 255 / 30%);transition-property:transform;transition-timing-function:cubic-bezier(.08,.82,.12,1);will-change:transform}
+.wheel-disc::before{position:absolute;inset:11px;border:1px dashed rgb(255 255 255 / 42%);border-radius:50%;content:"";pointer-events:none}
+.wheel-label{position:absolute;top:50%;left:50%;display:grid;width:clamp(74px,8vw,92px);min-height:48px;place-items:center;border:1px solid rgb(255 255 255 / 25%);border-radius:9px;padding:5px;background:rgb(12 12 12 / 52%);color:#fff;font-size:clamp(.58rem,1.3vw,.74rem);font-weight:950;line-height:1.2;text-align:center;text-shadow:0 2px 3px #000;overflow-wrap:anywhere;box-shadow:0 3px 7px rgb(0 0 0 / 24%)}
+.wheel-center-button{position:absolute;z-index:4;top:50%;left:50%;display:flex;width:clamp(92px,10vw,116px);height:clamp(92px,10vw,116px);flex-direction:column;align-items:center;justify-content:center;gap:0;transform:translate(-50%,-50%);border:5px solid #171717;border-radius:50%;outline:2px solid var(--acid);background:radial-gradient(circle at 34% 25%,#383f2b 0,#1b2115 58%,#10120d 100%);color:var(--acid);cursor:pointer;box-shadow:0 0 0 5px rgb(0 0 0 / 40%),0 0 26px rgb(217 255 67 / 30%),inset 0 2px 7px rgb(255 255 255 / 14%);transition:transform 140ms ease,box-shadow 140ms ease,background 140ms ease}
+.wheel-center-button:hover:not(:disabled){transform:translate(-50%,-50%) scale(1.06);box-shadow:0 0 0 5px rgb(0 0 0 / 40%),0 0 34px rgb(217 255 67 / 48%),inset 0 2px 7px rgb(255 255 255 / 18%)}
+.wheel-center-button:active:not(:disabled){transform:translate(-50%,-50%) scale(.97)}
+.wheel-center-button:focus-visible{outline:4px solid #fff;outline-offset:7px}
+.wheel-center-button:disabled{cursor:wait;opacity:.92}
+.wheel-center-icon{display:block;font-size:2.35rem;font-weight:900;line-height:1}
+.wheel-center-button.is-spinning .wheel-center-icon{animation:wheel-hub-spin 1.1s linear infinite}
+.wheel-center-label{display:block;margin-top:4px;font-size:.72rem;font-weight:1000;line-height:1.1}
+@keyframes wheel-hub-spin{to{transform:rotate(360deg)}}
+.wheel-status{min-height:28px;margin:0 auto;color:var(--acid);font-size:.88rem;font-weight:950;line-height:1.5;text-align:center}
+.wheel-result-area{display:flex;width:100%;min-width:0;align-items:stretch}
+.wheel-result-card{min-height:clamp(300px,48dvh,520px);max-height:min(68dvh,620px);flex:1;gap:clamp(12px,2vw,20px);overflow-y:auto;border:2px solid #68654d;border-top:8px solid var(--acid);border-radius:18px;padding:clamp(20px,3vw,34px);background:radial-gradient(ellipse at 100% 0%,rgb(217 255 67 / 9%),transparent 42%),linear-gradient(145deg,#20231a 0%,#151515 68%);box-shadow:0 12px 0 #050505,0 0 32px rgb(217 255 67 / 9%);text-align:left}
+.wheel-result-card .playing-card-meta{justify-content:flex-start;gap:8px}
+.wheel-result-card .playing-card-meta>span:first-child{border-color:var(--acid);background:rgb(217 255 67 / 9%);color:var(--acid)}
+.wheel-result-card h1{width:100%;margin:0;color:#f5f5e9;font-size:clamp(1.45rem,2.8vw,2.2rem);font-weight:1000;line-height:1.3;text-align:left;overflow-wrap:anywhere}
+.wheel-result-card .game-card-prompt{width:100%;max-width:none;margin:0;color:#fff;font-size:clamp(1.05rem,1.7vw,1.4rem);font-weight:750;line-height:1.55;text-align:left}
+.wheel-result-card .game-card-extra{margin-top:auto;border-top-color:rgb(255 255 255 / 14%)}
+.wheel-result-card .game-card-extra p{color:#c7c7bc;font-size:.78rem}
+.wheel-result-card .game-card-extra strong{color:var(--acid)}
+.wheel-result-placeholder{display:flex;width:100%;min-height:clamp(280px,44dvh,460px);flex-direction:column;align-items:flex-start;justify-content:center;gap:16px;border:1px dashed #5a5a4b;border-radius:18px;padding:clamp(24px,4vw,44px);background:radial-gradient(ellipse at 100% 0%,rgb(255 98 72 / 10%),transparent 48%),#181818}
+.wheel-result-kicker{color:var(--coral);font-size:.72rem;font-weight:1000;letter-spacing:.18em}
+.wheel-result-placeholder strong{max-width:400px;color:var(--text);font-size:clamp(1.5rem,3vw,2.2rem);font-weight:1000;line-height:1.25}
+.wheel-result-placeholder p{max-width:360px;margin:0;color:var(--muted);font-size:.9rem;line-height:1.6}
+@media(max-width:899px){
+ .wheel-game-screen{min-height:calc(100dvh - 130px)}
+ .wheel-play-layout{grid-template-columns:minmax(0,1fr);gap:14px}
+ .wheel-result-area.has-result{order:-1}
+ .wheel-result-area.is-empty{display:none}
+ .wheel-stage{--wheel-label-radius:108px;width:min(82vw,360px)}
+ .wheel-label{width:clamp(72px,20vw,88px);font-size:clamp(.58rem,2vw,.72rem)}
+ .wheel-result-card{min-height:0;max-height:none}
+}
+@media(max-width:420px){
+ .wheel-stage{--wheel-label-radius:96px;width:min(82vw,320px)}
+ .wheel-label{width:74px;min-height:44px;font-size:.56rem}
+ .wheel-center-button{width:88px;height:88px}
+ .wheel-center-icon{font-size:2rem}
+ .wheel-center-label{font-size:.66rem}
+}
+@media(prefers-reduced-motion:reduce){
+ .wheel-center-button,.wheel-center-button:hover:not(:disabled),.wheel-center-button:active:not(:disabled){transition:none}
+ .wheel-center-button.is-spinning .wheel-center-icon{animation:none}
+}

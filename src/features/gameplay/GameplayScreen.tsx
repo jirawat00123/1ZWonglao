@@ -299,49 +299,94 @@ export function GameplayScreen({
     const spinning = session.phase === 'wheel-spinning';
     const waiting = session.phase === 'wheel-result-delay';
     const resultReady = session.phase === 'wheel-result' && card !== null;
+    const canSpin = session.phase === 'wheel-ready' || session.phase === 'wheel-result';
     const duration = session.wheelSpinDurationMs ?? (reducedMotion ? 120 : 5_000);
+    const centerLabel = spinning ? 'กำลังหมุน' : waiting ? 'กำลังเปิด' : resultReady ? 'หมุนอีกครั้ง' : 'หมุนเลย';
+    const centerAriaLabel = canSpin
+      ? resultReady ? 'หมุนวงล้ออีกครั้ง' : 'เริ่มหมุนวงล้อ'
+      : spinning ? 'วงล้อกำลังหมุน' : 'กำลังสุ่มคำสั่ง';
+
     return (
-      <section className="gameplay-screen playing-screen wheel-game-screen" aria-labelledby="current-game-title">
+      <section className="gameplay-screen playing-screen wheel-game-screen" aria-label={`${session.game.name} — วงล้อสุ่ม 8 หมวดหมู่`}>
         <div className="playing-toolbar">
-          <div><p className="playing-game-name">{session.game.name}</p><p className="playing-progress">หมุนแล้ว {session.cardsPlayed} ครั้ง · สุ่มซ้ำได้</p></div>
+          <div>
+            <p className="playing-game-name">{session.game.name}</p>
+            <p className="playing-progress">หมุนแล้ว {session.cardsPlayed} ครั้ง · สุ่มซ้ำได้</p>
+          </div>
           <button ref={endGameTriggerRef} className="end-game-button" type="button" onClick={() => setEndConfirmationOpen(true)}>จบเกม</button>
         </div>
         {isDevPreview ? <p className="dev-preview-label">DEV PREVIEW · ข้อมูลจำลอง ไม่ใช่เกมจริง</p> : null}
-        <div className="wheel-stage" role="img" aria-label="วงล้อสุ่ม 8 หมวดหมู่">
-          <span className="wheel-pointer" aria-hidden="true">▼</span>
-          <div className="wheel-disc" style={{transform:`rotate(${session.wheelRotationDegrees}deg)`,transitionDuration:`${duration}ms`}}>
-            {session.wheelCategories.map((category,index)=>{
-              const angle=22.5+index*45;
-              return <span className="wheel-label" key={category.categoryId} style={{transform:`translate(-50%,-50%) rotate(${angle}deg) translateY(-108px) rotate(-${angle}deg)`}}>{category.label}</span>;
-            })}
+
+        <div className="wheel-play-layout">
+          <div className="wheel-main">
+            <div className="wheel-stage" role="group" aria-label="วงล้อสุ่ม 8 หมวดหมู่">
+              <span className="wheel-pointer" aria-hidden="true">▼</span>
+              <div className="wheel-disc" aria-hidden="true" style={{
+                transform: `rotate(${session.wheelRotationDegrees}deg)`,
+                transitionDuration: `${duration}ms`,
+              }}>
+                {session.wheelCategories.map((category, index) => {
+                  const angle = 22.5 + index * 45;
+                  return <span className="wheel-label" key={category.categoryId}
+                    style={{transform:`translate(-50%,-50%) rotate(${angle}deg) translateY(calc(var(--wheel-label-radius, 108px) * -1)) rotate(-${angle}deg)`}}>
+                    {category.label}
+                  </span>;
+                })}
+              </div>
+              <button className={`wheel-center-button ${spinning ? 'is-spinning' : ''}`}
+                type="button" disabled={!canSpin} onClick={onSpinWheel}
+                aria-label={centerAriaLabel} title={centerAriaLabel}>
+                <span className="wheel-center-icon" aria-hidden="true">↻</span>
+                <span className="wheel-center-label">{centerLabel}</span>
+              </button>
+            </div>
+            <p className="wheel-status" role="status" aria-live="polite">
+              {spinning
+                ? 'วงล้อกำลังหมุน...'
+                : waiting
+                  ? `หยุดที่ “${session.wheelSelectedCategory?.label ?? 'หมวดที่สุ่มได้'}” แล้ว · กำลังเปิดคำสั่ง`
+                  : resultReady
+                    ? `ผลสุ่มจากหมวด “${session.wheelSelectedCategory?.label ?? 'ผลลัพธ์'}”`
+                    : 'แตะวงกลมตรงกลางวงล้อเพื่อเริ่มสุ่ม'}
+            </p>
+          </div>
+
+          <div className={`wheel-result-area ${resultReady && card && session.wheelSelectedCategory ? 'has-result' : 'is-empty'}`}>
+            {resultReady && card && session.wheelSelectedCategory ? (
+              <article className={`playing-card wheel-result-card ${displayMode === 'tv' ? 'playing-card--tv' : ''}`}>
+                <div className="playing-card-meta">
+                  <span>{session.wheelSelectedCategory.label}</span>
+                  <span>ระดับ {card.intensityLevel}</span>
+                </div>
+                <h1 id="current-game-title">{instruction}</h1>
+                <p className="game-card-prompt">{card.prompt}</p>
+                <div className="game-card-extra">
+                  <p><strong>กติกาการข้าม:</strong> {card.skip}</p>
+                  <p><strong>ผลเมื่อข้าม:</strong> {card.penaltyText}</p>
+                </div>
+              </article>
+            ) : (
+              <aside className="wheel-result-placeholder" aria-hidden="true">
+                <span className="wheel-result-kicker">NEXT CHALLENGE</span>
+                <strong>{session.cardsPlayed === 0 ? 'พร้อมสุ่มภารกิจแรก' : 'พร้อมสำหรับรอบถัดไป'}</strong>
+                <p>ผลลัพธ์ที่สุ่มได้จะแสดงตรงนี้ทันที ไม่ต้องเลื่อนลงไปหา</p>
+              </aside>
+            )}
           </div>
         </div>
-        <p className="wheel-status" aria-live="polite">
-          {spinning?'วงล้อกำลังหมุน...':waiting?`วงล้อหยุดที่ “${session.wheelSelectedCategory?.label??'หมวดที่สุ่มได้'}” กำลังสุ่มคำสั่ง...`:resultReady?`หมวดที่ได้: ${session.wheelSelectedCategory?.label??'ผลลัพธ์'}`:'แตะปุ่มด้านล่างเพื่อหมุนสุ่มหมวดหมู่'}
-        </p>
-        {resultReady&&card&&session.wheelSelectedCategory?(
-          <article className={`playing-card wheel-result-card ${displayMode==='tv'?'playing-card--tv':''}`}>
-            <div className="playing-card-meta"><span>{session.wheelSelectedCategory.label}</span><span>ระดับ {card.intensityLevel}</span></div>
-            <h1 id="current-game-title">{instruction}</h1><p className="game-card-prompt">{card.prompt}</p>
-            <div className="game-card-extra"><p><strong>กติกาการข้าม:</strong> {card.skip}</p><p><strong>ผลเมื่อข้าม:</strong> {card.penaltyText}</p></div>
-          </article>
-        ):null}
-        <div className="gameplay-actions playing-actions">
-          {session.phase==='wheel-ready'||session.phase==='wheel-result'
-            ? <button className="game-primary-button" type="button" onClick={onSpinWheel}>{session.cardsPlayed===0?'หมุนเลย!':'หมุนอีกครั้ง!'}</button>
-            : <button className="game-primary-button" type="button" disabled>{spinning?'กำลังหมุน...':'กำลังสุ่มคำสั่ง...'}</button>}
-        </div>
-        {endConfirmationOpen?(
+
+        {endConfirmationOpen ? (
           <div className="game-confirm-overlay" role="presentation">
             <section className="game-confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="end-confirm-title">
-              <h2 id="end-confirm-title">ต้องการจบเกมหรือไม่?</h2><p>วงล้อจะหยุดทันทีและสิ้นสุดการเล่นรอบนี้</p>
+              <h2 id="end-confirm-title">ต้องการจบเกมหรือไม่?</h2>
+              <p>วงล้อจะหยุดทันทีและสิ้นสุดการเล่นรอบนี้</p>
               <div className="game-confirm-actions">
-                <button ref={endConfirmationFirstButtonRef} className="game-secondary-button" type="button" onClick={()=>{setEndConfirmationOpen(false);window.setTimeout(()=>endGameTriggerRef.current?.focus(),0);}}>เล่นต่อ</button>
-                <button className="game-danger-button" type="button" onClick={()=>{setEndConfirmationOpen(false);onEnd();}}>ยืนยันจบเกม</button>
+                <button ref={endConfirmationFirstButtonRef} className="game-secondary-button" type="button" onClick={() => { setEndConfirmationOpen(false); window.setTimeout(() => endGameTriggerRef.current?.focus(), 0); }}>เล่นต่อ</button>
+                <button className="game-danger-button" type="button" onClick={() => { setEndConfirmationOpen(false); onEnd(); }}>ยืนยันจบเกม</button>
               </div>
             </section>
           </div>
-        ):null}
+        ) : null}
       </section>
     );
   }

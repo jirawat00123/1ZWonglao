@@ -69,6 +69,11 @@ export function App() {
   const [selectedPlayers, setSelectedPlayers] = useState<PlayerGroup | null>(null);
   const [displayMode, setDisplayMode] = useState<DisplayMode>('mobile');
   const [preferences, setPreferences] = useState<AppPreferences>(() => loadPreferences());
+  const [systemPrefersReducedMotion, setSystemPrefersReducedMotion] = useState(() =>
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [settingsFeedback, setSettingsFeedback] = useState<SettingsFeedback>(null);
   const [catalogStatus, setCatalogStatus] = useState<'idle' | 'loading' | 'loaded' | 'error'>('idle');
@@ -91,6 +96,16 @@ export function App() {
   const selectedModeLabel = selectedMode ? MODE_DETAILS[selectedMode].title : '';
   const selectedPlayerLabel = selectedPlayers ? PLAYER_DETAILS[selectedPlayers].title : '';
   const isGameFlow = screen === 'rules' || screen === 'playing' || screen === 'ended';
+  const reducedMotion = preferences.reducedMotion || systemPrefersReducedMotion;
+
+  useEffect(() => {
+    if (typeof window.matchMedia !== 'function') return;
+    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const syncSystemPreference = () => setSystemPrefersReducedMotion(mediaQuery.matches);
+    syncSystemPreference();
+    mediaQuery.addEventListener('change', syncSystemPreference);
+    return () => mediaQuery.removeEventListener('change', syncSystemPreference);
+  }, []);
 
   useEffect(() => {
     const onOfflineReady = () => setNotice('offline-ready');
@@ -408,7 +423,7 @@ export function App() {
   function spinCurrentWheel(): void {
     if (!gameSession) return;
     try {
-      const duration = preferences.reducedMotion ? 120 : 5_000;
+      const duration = reducedMotion ? 120 : 5_000;
       setGameSession(spinWheelSession(gameSession, Math.random, Date.now(), duration));
       void playSfxFromGesture(SFX_EVENT_SOUND_MAP.selection);
       playHaptics('select-game');
@@ -520,7 +535,7 @@ export function App() {
     <main className={[
       'app-shell',
       displayMode === 'tv' ? 'app-shell--tv' : '',
-      preferences.reducedMotion ? 'app-shell--reduced-motion' : '',
+      reducedMotion ? 'app-shell--reduced-motion' : '',
     ].filter(Boolean).join(' ')}>
       <div className="app-frame">
         <header className="topbar">
@@ -780,7 +795,7 @@ export function App() {
             isDevPreview={isDevPreview}
             onStart={startSelectedGame}
             onSpinWheel={spinCurrentWheel}
-            reducedMotion={preferences.reducedMotion}
+            reducedMotion={reducedMotion}
             onStartChallengeTimer={startChallengeCurrentTimer}
             onSyncTime={reconcileGameSessionTime}
             onContinue={continueGame}
