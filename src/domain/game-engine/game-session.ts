@@ -181,7 +181,7 @@ function sampleIndex(length: number, random: () => number): number {
   if (!Number.isFinite(value) || value < 0 || value >= 1) throw new RangeError('ตัวสุ่มต้องคืนค่าตั้งแต่ 0 ถึงน้อยกว่า 1');
   return Math.floor(value * length);
 }
-export function spinWheelSession(session: GameSession, random: () => number = Math.random, now: number = Date.now(), spinDurationMs = 5_000): GameSession {
+export function spinWheelSession(session: GameSession, random: () => number = Math.random, now: number = Date.now(), spinDurationMs = 10_000): GameSession {
   if (session.game.mechanic !== 'wheel' || (session.phase !== 'wheel-ready' && session.phase !== 'wheel-result')) throw new GameSessionError('หมุนวงล้อได้เมื่อเกมพร้อมหรือแสดงผลลัพธ์แล้วเท่านั้น');
   if (!Number.isInteger(spinDurationMs) || spinDurationMs < 1) throw new RangeError('ระยะเวลาหมุนวงล้อต้องเป็นจำนวนเต็มมากกว่าศูนย์');
   const categories = session.wheelCategories;
@@ -191,7 +191,7 @@ export function spinWheelSession(session: GameSession, random: () => number = Ma
   const choices = session.cards.filter((card) => category.cardIds.includes(card.cardId));
   const card = choices[sampleIndex(choices.length, random)];
   if (!card) throw new GameSessionError('หมวดหมู่นี้ไม่มีการ์ดที่พร้อมเล่น');
-  const center = 22.5 + categories.indexOf(category) * 45;
+  const center = categories.indexOf(category) * 45;
   const offset = ((session.wheelRotationDegrees % 360) + 360) % 360;
   const target = (360 - ((center + offset) % 360)) % 360;
   return { ...session, phase: 'wheel-spinning', currentCard: null, deadlineAt: createDeadline(now, spinDurationMs),
@@ -278,7 +278,7 @@ export function syncGameSessionTime(session: GameSession, now: number = Date.now
     return session;
   }
   if (session.phase === 'wheel-spinning') {
-    return { ...session, phase: 'wheel-result-delay', deadlineAt: createDeadline(session.deadlineAt ?? now, 500) };
+    return { ...session, phase: 'wheel-result-delay', deadlineAt: createDeadline(session.deadlineAt ?? now, 1_000) };
   }
   if (session.phase === 'wheel-result-delay') {
     if (!session.wheelSelectedCard) return { ...session, phase: 'ended', deadlineAt: null, endReason: 'manual' };

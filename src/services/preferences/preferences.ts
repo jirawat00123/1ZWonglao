@@ -4,7 +4,7 @@ export const PREFERENCES_KEY = '1zwonglao:preferences:v2';
 export const LEGACY_PREFERENCES_KEY = '1zwonglao:preferences:v1';
 
 export type AppPreferences = {
-  sfxEnabled: boolean;
+  soundEnabled: boolean;
   sfxVolume: number;
   hapticsEnabled: boolean;
   reducedMotion: boolean;
@@ -17,7 +17,7 @@ type PreferenceStorage = {
 };
 
 export const DEFAULT_PREFERENCES: AppPreferences = {
-  sfxEnabled: true,
+  soundEnabled: true,
   sfxVolume: 0.65,
   hapticsEnabled: true,
   reducedMotion: false,
@@ -30,13 +30,14 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 export function sanitisePreferences(value: unknown): AppPreferences | null {
   if (!isRecord(value)) return null;
 
-  const { sfxEnabled, sfxVolume, hapticsEnabled } = value;
+  const soundEnabled = value.soundEnabled ?? value.sfxEnabled;
+  const { sfxVolume, hapticsEnabled } = value;
   const reducedMotion = value.reducedMotion === undefined ? false : value.reducedMotion;
-  if (typeof sfxEnabled !== 'boolean' || typeof hapticsEnabled !== 'boolean') return null;
+  if (typeof soundEnabled !== 'boolean' || typeof hapticsEnabled !== 'boolean') return null;
   if (typeof sfxVolume !== 'number' || !Number.isFinite(sfxVolume)) return null;
   if (sfxVolume < 0 || sfxVolume > 1 || typeof reducedMotion !== 'boolean') return null;
 
-  return { sfxEnabled, sfxVolume, hapticsEnabled, reducedMotion };
+  return { soundEnabled, sfxVolume, hapticsEnabled, reducedMotion };
 }
 
 function getBrowserStorage(): PreferenceStorage | undefined {
@@ -84,7 +85,7 @@ export function loadPreferences(storage = getBrowserStorage()): AppPreferences {
     }
     return migrated;
   } catch (error) {
-    devLog.error('อ่านค่าตั้งค่า SFX/Haptics/Reduced Motion ไม่สำเร็จ: กลับไปใช้ค่าเริ่มต้น', { error });
+    devLog.error('อ่านค่าตั้งค่าเสียง/Haptics/Reduced Motion ไม่สำเร็จ: กลับไปใช้ค่าเริ่มต้น', { error });
     return { ...DEFAULT_PREFERENCES };
   }
 }
@@ -104,7 +105,7 @@ export function savePreferences(
     storage.setItem(PREFERENCES_KEY, JSON.stringify(valid));
     return true;
   } catch (error) {
-    devLog.error('บันทึกค่าตั้งค่า SFX/Haptics/Reduced Motion ไม่สำเร็จ', { error });
+    devLog.error('บันทึกค่าตั้งค่าเสียง/Haptics/Reduced Motion ไม่สำเร็จ', { error });
     return false;
   }
 }

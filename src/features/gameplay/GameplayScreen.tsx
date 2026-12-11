@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import type { KeyboardEvent, PointerEvent } from 'react';
+import type { KeyboardEvent, PointerEvent, TransitionEvent } from 'react';
 import type { DeviceMode } from '../../domain/content/types';
 import type { HapticsEvent } from '../../services/haptics/haptics-adapter';
 import { SFX_EVENT_SOUND_MAP } from '../../services/audio/sfx-engine';
+import { devLog } from '../../services/debug/dev-logger';
 import type { SfxName } from '../../services/audio/sfx-engine';
 import {
   getGameSessionRemainingSeconds,
@@ -17,7 +18,6 @@ interface GameplayScreenProps {
   isDevPreview: boolean;
   onStart: () => void;
   onSpinWheel: () => void;
-  reducedMotion: boolean;
   onStartChallengeTimer: () => void;
   onSyncTime: (now: number) => void;
   onContinue: () => void;
@@ -100,7 +100,6 @@ export function GameplayScreen({
   isDevPreview,
   onStart,
   onSpinWheel,
-  reducedMotion,
   onStartChallengeTimer,
   onSyncTime,
   onContinue,
@@ -118,6 +117,9 @@ export function GameplayScreen({
   const previousPhaseRef = useRef<GameSessionPhase | null>(null);
   const endGameTriggerRef = useRef<HTMLButtonElement>(null);
   const endConfirmationFirstButtonRef = useRef<HTMLButtonElement>(null);
+  const wheelAnimationCompletedRef = useRef(false);
+  const wheelAnimationStartedAtRef = useRef<number | null>(null);
+  const wheelAnimationWatchdogRef = useRef<number | null>(null);
   const card = session.currentCard;
   const isSecret = card?.isSecret === true;
   const instruction = card
@@ -237,6 +239,83 @@ export function GameplayScreen({
     };
   }, [session.deadlineAt, onSyncTime]);
 
+  useEffect(() => {
+    const duration = session.wheelSpinDurationMs;
+    if (duration === null) return;
+
+    wheelAnimationCompletedRef.current = false;
+    wheelAnimationStartedAtRef.current = null;
+    const watchdogStartedAt = performance.now();
+    wheelAnimationWatchdogRef.current = window.setTimeout(() => {
+      if (!wheelAnimationCompletedRef.current) {
+        devLog.warn('วงล้อไม่มี transitionend ตามเวลาที่กำหนด', {
+          expectedDurationMs: duration,
+          elapsedMs: Math.round(performance.now() - watchdogStartedAt),
+          phaseAtWatchdog: session.phase,
+          rotationDegrees: session.wheelRotationDegrees,
+          selectedCategory: session.wheelSelectedCategory?.categoryId,
+          selectedCardId: session.wheelSelectedCard?.cardId,
+          animationCompleted: false,
+        });
+      }
+    }, duration + 750);
+
+    return () => {
+      if (wheelAnimationWatchdogRef.current !== null) {
+        window.clearTimeout(wheelAnimationWatchdogRef.current);
+        wheelAnimationWatchdogRef.current = null;
+      }
+    };
+  }, [session.wheelSpinDurationMs, session.wheelRotationDegrees]);
+
+  function handleWheelTransitionRun(event: TransitionEvent<HTMLDivElement>): void {
+    if (event.propertyName !== 'transform') return;
+    wheelAnimationStartedAtRef.current = performance.now();
+    devLog.info('Wheel CSS transition started', {
+      durationMs: session.wheelSpinDurationMs,
+      startAngleDegrees: session.wheelRotationDegrees,
+      selectedCategory: session.wheelSelectedCategory?.categoryId,
+      selectedCardId: session.wheelSelectedCard?.cardId,
+    });
+  }
+
+  function handleWheelTransitionEnd(event: TransitionEvent<HTMLDivElement>): void {
+    if (event.propertyName !== 'transform') return;
+    wheelAnimationCompletedRef.current = true;
+    const elapsedMs = wheelAnimationStartedAtRef.current === null
+      ? null
+      : Math.round(performance.now() - wheelAnimationStartedAtRef.current);
+    if (wheelAnimationWatchdogRef.current !== null) {
+      window.clearTimeout(wheelAnimationWatchdogRef.current);
+      wheelAnimationWatchdogRef.current = null;
+    }
+    devLog.info('Wheel CSS transition ended', {
+      elapsedMs,
+      cssElapsedSeconds: event.elapsedTime,
+      expectedDurationMs: session.wheelSpinDurationMs,
+      stopAngleDegrees: session.wheelRotationDegrees,
+      selectedCategory: session.wheelSelectedCategory?.categoryId,
+      selectedCardId: session.wheelSelectedCard?.cardId,
+      animationCompleted: true,
+    });
+  }
+
+  function handleWheelTransitionCancel(event: TransitionEvent<HTMLDivElement>): void {
+    if (event.propertyName !== 'transform') return;
+    wheelAnimationCompletedRef.current = true;
+    if (wheelAnimationWatchdogRef.current !== null) {
+      window.clearTimeout(wheelAnimationWatchdogRef.current);
+      wheelAnimationWatchdogRef.current = null;
+    }
+    devLog.warn('Wheel CSS transition cancelled', {
+      propertyName: event.propertyName,
+      expectedDurationMs: session.wheelSpinDurationMs,
+      stopAngleDegrees: session.wheelRotationDegrees,
+      selectedCategory: session.wheelSelectedCategory?.categoryId,
+      selectedCardId: session.wheelSelectedCard?.cardId,
+    });
+  }
+
   if (session.phase === 'rules') {
     return (
       <section className="gameplay-screen rules-screen" aria-labelledby="game-rules-title">
@@ -300,7 +379,7 @@ export function GameplayScreen({
     const waiting = session.phase === 'wheel-result-delay';
     const resultReady = session.phase === 'wheel-result' && card !== null;
     const canSpin = session.phase === 'wheel-ready' || session.phase === 'wheel-result';
-    const duration = session.wheelSpinDurationMs ?? (reducedMotion ? 120 : 5_000);
+    const duration = session.wheelSpinDurationMs ?? 10_000;
     const centerLabel = spinning ? 'กำลังหมุน' : waiting ? 'กำลังเปิด' : resultReady ? 'หมุนอีกครั้ง' : 'หมุนเลย';
     const centerAriaLabel = canSpin
       ? resultReady ? 'หมุนวงล้ออีกครั้ง' : 'เริ่มหมุนวงล้อ'
@@ -322,12 +401,19 @@ export function GameplayScreen({
             <fieldset className="wheel-stage">
               <legend className="sr-only">วงล้อสุ่ม 8 หมวดหมู่</legend>
               <span className="wheel-pointer" aria-hidden="true">▼</span>
-              <div className="wheel-disc" aria-hidden="true" style={{
-                transform: `rotate(${session.wheelRotationDegrees}deg)`,
-                transitionDuration: `${duration}ms`,
-              }}>
+              <div
+                className="wheel-disc"
+                aria-hidden="true"
+                onTransitionRun={handleWheelTransitionRun}
+                onTransitionEnd={handleWheelTransitionEnd}
+                onTransitionCancel={handleWheelTransitionCancel}
+                style={{
+                  transform: `rotate(${session.wheelRotationDegrees}deg)`,
+                  transitionDuration: `${duration}ms`,
+                }}
+              >
                 {session.wheelCategories.map((category, index) => {
-                  const angle = 22.5 + index * 45;
+                  const angle = index * 45;
                   return <span className="wheel-label" key={category.categoryId}
                     style={{transform:`translate(-50%,-50%) rotate(${angle}deg) translateY(var(--wheel-label-offset, -108px)) rotate(-${angle}deg)`}}>
                     {category.label}

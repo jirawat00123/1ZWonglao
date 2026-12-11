@@ -15,7 +15,7 @@ class MemoryStorage {
   removeItem(key: string): void { this.values.delete(key); }
 }
 
-describe('การจำค่าตั้งค่า SFX, Haptics และ Reduced Motion', () => {
+describe('การจำค่าตั้งค่าเสียง, Haptics และ Reduced Motion', () => {
   it('ใช้ค่าเริ่มต้นเมื่อยังไม่มีข้อมูล และปิด Reduced Motion', () => {
     expect(loadPreferences(new MemoryStorage())).toEqual(DEFAULT_PREFERENCES);
     expect(DEFAULT_PREFERENCES.reducedMotion).toBe(false);
@@ -24,7 +24,7 @@ describe('การจำค่าตั้งค่า SFX, Haptics และ R
   it('บันทึกและอ่านค่าตั้งค่าเวอร์ชัน 2 ได้', () => {
     const storage = new MemoryStorage();
     const preferences = {
-      sfxEnabled: false,
+      soundEnabled: false,
       sfxVolume: 0.3,
       hapticsEnabled: false,
       reducedMotion: true,
@@ -34,16 +34,16 @@ describe('การจำค่าตั้งค่า SFX, Haptics และ R
     expect(loadPreferences(storage)).toEqual(preferences);
   });
 
-  it('ย้ายค่าจากเวอร์ชัน 1 ไปเวอร์ชัน 2 โดยรักษาค่า SFX/Haptics และตั้ง Reduced Motion เป็นปิด', () => {
+  it('ย้ายค่าจากเวอร์ชัน 1 ไปเวอร์ชัน 2 โดยรักษาค่าเสียง/Haptics และตั้ง Reduced Motion เป็นปิด', () => {
     const storage = new MemoryStorage();
     storage.setItem(LEGACY_PREFERENCES_KEY, JSON.stringify({
-      sfxEnabled: false,
+      soundEnabled: false,
       sfxVolume: 0.4,
       hapticsEnabled: false,
     }));
 
     expect(loadPreferences(storage)).toEqual({
-      sfxEnabled: false,
+      soundEnabled: false,
       sfxVolume: 0.4,
       hapticsEnabled: false,
       reducedMotion: false,
@@ -54,7 +54,7 @@ describe('การจำค่าตั้งค่า SFX, Haptics และ R
 
   it('ปฏิเสธระดับเสียงที่อยู่นอกช่วง 0 ถึง 1', () => {
     expect(sanitisePreferences({
-      sfxEnabled: true,
+      soundEnabled: true,
       sfxVolume: 2,
       hapticsEnabled: true,
       reducedMotion: false,
@@ -63,7 +63,7 @@ describe('การจำค่าตั้งค่า SFX, Haptics และ R
 
   it('ปฏิเสธค่า Reduced Motion ที่ไม่ใช่ Boolean', () => {
     expect(sanitisePreferences({
-      sfxEnabled: true,
+      soundEnabled: true,
       sfxVolume: 0.65,
       hapticsEnabled: true,
       reducedMotion: 'yes',

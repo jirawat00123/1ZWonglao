@@ -546,6 +546,11 @@ button:disabled { cursor: not-allowed; }
   transition-duration: 0.01ms;
 }
 
+/* The Random Wheel keeps its agreed 10-second timing in every motion setting. */
+.app-shell--reduced-motion .wheel-disc {
+  transition-duration: 10000ms !important;
+}
+
 /* Game selection action added with the Core Game Engine */
 .catalog-play-button {
   min-height: 46px;

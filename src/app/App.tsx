@@ -40,7 +40,7 @@ import {
 type Notice = 'offline-ready' | 'update-ready' | 'haptics-unavailable' | null;
 type Screen = 'home' | 'games' | 'rules' | 'playing' | 'ended';
 type DisplayMode = 'mobile' | 'tv';
-type SettingsFeedback = 'sfx-ok' | 'haptics-ok' | 'haptics-unavailable' | 'reset' | null;
+type SettingsFeedback = 'sfx-ok' | 'haptics-ok' | 'haptics-unavailable' | 'fullscreen-ok' | 'fullscreen-unavailable' | 'reset' | null;
 
 const MODE_DETAILS: Record<GameMode, { title: string; subtitle: string; levels: string; symbol: string }> = {
   general: {
@@ -75,6 +75,7 @@ export function App() {
     window.matchMedia('(prefers-reduced-motion: reduce)').matches
   );
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(() => typeof document !== 'undefined' && Boolean(document.fullscreenElement));
   const [settingsFeedback, setSettingsFeedback] = useState<SettingsFeedback>(null);
   const [catalogStatus, setCatalogStatus] = useState<'idle' | 'loading' | 'loaded' | 'error'>('idle');
   const [catalogAvailability, setCatalogAvailability] = useState<GameAvailability[]>([]);
@@ -157,7 +158,9 @@ export function App() {
 
   useEffect(() => {
     const onFullscreenChange = () => {
-      if (displayMode === 'tv' && !document.fullscreenElement) {
+      const active = Boolean(document.fullscreenElement);
+      setIsFullscreen(active);
+      if (!active && displayMode === 'tv') {
         devLog.info('ออกจาก Fullscreen แล้ว: คง TV Layout ในหน้าต่างปกติ');
       }
     };
@@ -166,7 +169,7 @@ export function App() {
   }, [displayMode]);
 
   useEffect(() => {
-    if (screen !== 'playing' || !preferences.sfxEnabled) return;
+    if (screen !== 'playing' || !preferences.soundEnabled) return;
 
     const resumeAudio = () => {
       if (document.visibilityState === 'visible') {
@@ -179,7 +182,7 @@ export function App() {
       document.removeEventListener('visibilitychange', resumeAudio);
       window.removeEventListener('pageshow', resumeAudio);
     };
-  }, [screen, preferences.sfxEnabled]);
+  }, [screen, preferences.soundEnabled]);
 
   useEffect(() => {
     if (screen !== 'playing') {
@@ -325,7 +328,7 @@ export function App() {
   }, [settingsOpen]);
 
   async function playSfxFromGesture(name: SfxName): Promise<boolean> {
-    if (!preferences.sfxEnabled) return false;
+    if (!preferences.soundEnabled) return false;
     const unlocked = await sfxEngine.unlock();
     if (!unlocked) return false;
     sfxEngine.play(name, preferences.sfxVolume);
@@ -333,7 +336,7 @@ export function App() {
   }
 
   async function playPreparedSfx(name: SfxName): Promise<void> {
-    if (!preferences.sfxEnabled) return;
+    if (!preferences.soundEnabled) return;
     const unlocked = await sfxEngine.unlock();
     if (unlocked) sfxEngine.play(name, preferences.sfxVolume);
   }
@@ -412,7 +415,7 @@ export function App() {
     try {
       setGameSession(startGameSession(gameSession));
       setScreen('playing');
-      if (preferences.sfxEnabled) void sfxEngine.unlock();
+      if (preferences.soundEnabled) void sfxEngine.unlock();
       playHaptics('start-game');
     } catch (error) {
       devLog.warn('เริ่มเกมไม่สำเร็จ', { error });
@@ -422,8 +425,22 @@ export function App() {
   function spinCurrentWheel(): void {
     if (!gameSession) return;
     try {
-      const duration = reducedMotion ? 120 : 5_000;
-      setGameSession(spinWheelSession(gameSession, Math.random, Date.now(), duration));
+      const duration = 10_000;
+      const startedAt = Date.now();
+      const nextSession = spinWheelSession(gameSession, Math.random, startedAt, duration);
+      devLog.info('เริ่มหมุนวงล้อ', {
+        startedAt: new Date(startedAt).toISOString(),
+        requestedDurationMs: duration,
+        appReducedMotion: preferences.reducedMotion,
+        systemReducedMotion: systemPrefersReducedMotion,
+        combinedReducedMotion: reducedMotion,
+        startAngleDegrees: gameSession.wheelRotationDegrees,
+        stopAngleDegrees: nextSession.wheelRotationDegrees,
+        selectedCategory: nextSession.wheelSelectedCategory?.categoryId,
+        selectedCategoryLabel: nextSession.wheelSelectedCategory?.label,
+        selectedCardId: nextSession.wheelSelectedCard?.cardId,
+      });
+      setGameSession(nextSession);
       void playSfxFromGesture(SFX_EVENT_SOUND_MAP.selection);
       playHaptics('select-game');
     } catch (error) {
@@ -470,7 +487,7 @@ export function App() {
     try {
       setGameSession(restartGameSession(gameSession));
       setScreen('playing');
-      if (preferences.sfxEnabled) void sfxEngine.unlock();
+      if (preferences.soundEnabled) void sfxEngine.unlock();
       playHaptics('start-game');
     } catch (error) {
       devLog.warn('เริ่มเกมเดิมอีกครั้งไม่สำเร็จ', { error });
@@ -490,6 +507,7 @@ export function App() {
   }
 
   async function testSfx(): Promise<void> {
+    if (!preferences.soundEnabled) return;
     const unlocked = await sfxEngine.unlock();
     if (!unlocked) {
       devLog.warn('ทดสอบเสียงเอฟเฟกต์ไม่ได้: เบราว์เซอร์ไม่อนุญาตให้เริ่มระบบเสียง');
@@ -512,21 +530,21 @@ export function App() {
     setSettingsFeedback('reset');
   }
 
-  async function toggleDisplayMode(): Promise<void> {
-    const enteringTv = displayMode === 'mobile';
-    setDisplayMode(enteringTv ? 'tv' : 'mobile');
+  function toggleDisplayMode(): void {
+    setDisplayMode(displayMode === 'mobile' ? 'tv' : 'mobile');
     void playTap();
+  }
 
-    if (enteringTv) {
-      const result = await fullscreenController.enter();
-      if (result === 'unsupported' || result === 'rejected') {
-        devLog.warn('เปิด Fullscreen ไม่ได้: ใช้ TV Layout ในหน้าต่างปกติต่อได้');
-      }
+  async function toggleFullscreen(): Promise<void> {
+    const result = isFullscreen
+      ? await fullscreenController.exit()
+      : await fullscreenController.enter();
+    const succeeded = result === 'entered' || result === 'already-active' || result === 'exited' || result === 'already-inactive';
+    if (succeeded) {
+      setSettingsFeedback('fullscreen-ok');
     } else {
-      const result = await fullscreenController.exit();
-      if (result === 'unsupported' || result === 'rejected') {
-        devLog.warn('ออกจาก Fullscreen ไม่สำเร็จ แต่ยังใช้งานต่อได้');
-      }
+      setSettingsFeedback('fullscreen-unavailable');
+      devLog.warn('สลับ Fullscreen ไม่สำเร็จ', { action: isFullscreen ? 'exit' : 'enter', result });
     }
   }
 
@@ -545,32 +563,15 @@ export function App() {
 
           <div className="topbar-actions">
             <button
-              className={`utility-button utility-button--sound ${preferences.sfxEnabled ? 'is-active' : ''}`}
-              type="button"
-              aria-pressed={preferences.sfxEnabled}
-              onClick={async () => {
-                const next = { ...preferences, sfxEnabled: !preferences.sfxEnabled };
-                updatePreference(next);
-                if (next.sfxEnabled) {
-                  const unlocked = await sfxEngine.unlock();
-                  if (unlocked) sfxEngine.play(SFX_EVENT_SOUND_MAP.selection, next.sfxVolume);
-                }
-              }}
-              title={preferences.sfxEnabled ? 'ปิดเสียงเอฟเฟกต์' : 'เปิดเสียงเอฟเฟกต์'}
-            >
-              <span aria-hidden="true">{preferences.sfxEnabled ? '●' : '○'}</span>
-              <span className="utility-label">เสียง</span>
-            </button>
-            <button
               className={`utility-button utility-button--tv ${displayMode === 'tv' ? 'is-active' : ''}`}
               type="button"
               aria-pressed={displayMode === 'tv'}
               onClick={toggleDisplayMode}
               disabled={isGameFlow}
-              title={isGameFlow ? 'ออกจากเกมก่อนเปลี่ยนรูปแบบหน้าจอ' : displayMode === 'tv' ? 'กลับสู่รูปแบบมือถือ' : 'เปิดโหมดจอใหญ่'}
+              title={isGameFlow ? 'ออกจากเกมก่อนเปลี่ยนรูปแบบหน้าจอ' : displayMode === 'tv' ? 'กลับสู่รูปแบบมือถือ' : 'เปิด TV Layout'}
             >
               <span aria-hidden="true">▣</span>
-              <span className="utility-label">{displayMode === 'tv' ? 'กลับสู่มือถือ' : 'จอใหญ่'}</span>
+              <span className="utility-label">{displayMode === 'tv' ? 'กลับสู่มือถือ' : 'โหมดทีวี'}</span>
             </button>
             <button
               ref={settingsTriggerRef}
@@ -837,15 +838,22 @@ export function App() {
 
             <div className="settings-content">
               <div className="setting-row setting-row--toggle">
-                <div><h3>เสียงเอฟเฟกต์</h3><p>เสียงตอบสนองเมื่อแตะและเล่นเกม</p></div>
-                <button className={`switch ${preferences.sfxEnabled ? 'is-on' : ''}`} type="button" role="switch" aria-checked={preferences.sfxEnabled} onClick={() => updatePreference({ ...preferences, sfxEnabled: !preferences.sfxEnabled })}>
+                <div><h3>เสียงทั้งหมด</h3><p>ควบคุมเสียงเกมและเสียงเอฟเฟกต์จากจุดเดียว</p></div>
+                <button className={`switch ${preferences.soundEnabled ? 'is-on' : ''}`} type="button" role="switch" aria-checked={preferences.soundEnabled} onClick={async () => {
+                  const next = { ...preferences, soundEnabled: !preferences.soundEnabled };
+                  updatePreference(next);
+                  if (next.soundEnabled) {
+                    const unlocked = await sfxEngine.unlock();
+                    if (unlocked) sfxEngine.play(SFX_EVENT_SOUND_MAP.selection, next.sfxVolume);
+                  }
+                }}>
                   <span />
-                  <span className="sr-only">{preferences.sfxEnabled ? 'เปิดเสียงเอฟเฟกต์' : 'ปิดเสียงเอฟเฟกต์'}</span>
+                  <span className="sr-only">{preferences.soundEnabled ? 'ปิดเสียงทั้งหมด' : 'เปิดเสียงทั้งหมด'}</span>
                 </button>
               </div>
 
-              <div className={`setting-row setting-row--volume ${!preferences.sfxEnabled ? 'is-muted' : ''}`}>
-                <div className="setting-volume-heading"><div><h3>ระดับเสียง</h3><p>ปรับความดังของเสียงเอฟเฟกต์</p></div><output htmlFor="sfx-volume">{Math.round(preferences.sfxVolume * 100)}%</output></div>
+              <div className={`setting-row setting-row--volume ${!preferences.soundEnabled ? 'is-muted' : ''}`}>
+                <div className="setting-volume-heading"><div><h3>ระดับเสียง</h3><p>ปรับระดับความดังของเสียงเกม</p></div><output htmlFor="sfx-volume">{Math.round(preferences.sfxVolume * 100)}%</output></div>
                 <input
                   id="sfx-volume"
                   className="volume-slider"
@@ -854,9 +862,17 @@ export function App() {
                   max="100"
                   step="1"
                   value={Math.round(preferences.sfxVolume * 100)}
-                  disabled={!preferences.sfxEnabled}
+                  disabled={!preferences.soundEnabled}
                   onChange={(event) => updatePreference({ ...preferences, sfxVolume: Number(event.target.value) / 100 })}
                 />
+              </div>
+
+              <div className="setting-row setting-row--toggle">
+                <div><h3>เต็มหน้าจอ</h3><p>ใช้พื้นที่แสดงผลเต็มจอโดยซ่อนแถบเบราว์เซอร์</p></div>
+                <button className={`switch ${isFullscreen ? 'is-on' : ''}`} type="button" role="switch" aria-checked={isFullscreen} onClick={() => void toggleFullscreen()}>
+                  <span />
+                  <span className="sr-only">{isFullscreen ? 'ออกจากเต็มหน้าจอ' : 'เปิดเต็มหน้าจอ'}</span>
+                </button>
               </div>
 
               <div className="setting-row setting-row--toggle">
@@ -881,7 +897,7 @@ export function App() {
               </div>
 
               <div className="settings-tests">
-                <button className="test-button" type="button" onClick={() => void testSfx()}>ทดลองเสียงเอฟเฟกต์</button>
+                <button className="test-button" type="button" disabled={!preferences.soundEnabled} onClick={() => void testSfx()}>ทดลองเสียงเอฟเฟกต์</button>
                 <button className="test-button" type="button" onClick={testHaptics}>ทดลองการสั่น</button>
               </div>
 
@@ -890,6 +906,8 @@ export function App() {
                   {settingsFeedback === 'sfx-ok' ? 'เล่นเสียงทดสอบแล้ว' : null}
                   {settingsFeedback === 'haptics-ok' ? 'ส่งคำสั่งทดสอบการสั่นแล้ว' : null}
                   {settingsFeedback === 'haptics-unavailable' ? 'อุปกรณ์หรือเบราว์เซอร์นี้ไม่รองรับการสั่น' : null}
+                  {settingsFeedback === 'fullscreen-ok' ? 'เปลี่ยนสถานะเต็มหน้าจอแล้ว' : null}
+                  {settingsFeedback === 'fullscreen-unavailable' ? 'เบราว์เซอร์หรืออุปกรณ์ไม่อนุญาตให้ใช้เต็มหน้าจอ' : null}
                   {settingsFeedback === 'reset' ? 'คืนค่าการตั้งค่าเริ่มต้นแล้ว' : null}
                 </p>
               ) : null}
