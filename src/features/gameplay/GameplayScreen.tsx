@@ -319,7 +319,8 @@ export function GameplayScreen({
 
         <div className="wheel-play-layout">
           <div className="wheel-main">
-            <div className="wheel-stage" role="group" aria-label="วงล้อสุ่ม 8 หมวดหมู่">
+            <fieldset className="wheel-stage">
+              <legend className="sr-only">วงล้อสุ่ม 8 หมวดหมู่</legend>
               <span className="wheel-pointer" aria-hidden="true">▼</span>
               <div className="wheel-disc" aria-hidden="true" style={{
                 transform: `rotate(${session.wheelRotationDegrees}deg)`,
@@ -339,7 +340,7 @@ export function GameplayScreen({
                 <span className="wheel-center-icon" aria-hidden="true">↻</span>
                 <span className="wheel-center-label">{centerLabel}</span>
               </button>
-            </div>
+            </fieldset>
             <p className="wheel-status" role="status" aria-live="polite">
               {spinning
                 ? 'วงล้อกำลังหมุน...'
