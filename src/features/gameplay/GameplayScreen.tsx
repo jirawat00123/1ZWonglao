@@ -251,7 +251,6 @@ export function GameplayScreen({
         devLog.warn('วงล้อไม่มี transitionend ตามเวลาที่กำหนด', {
           expectedDurationMs: duration,
           elapsedMs: Math.round(performance.now() - watchdogStartedAt),
-          phaseAtWatchdog: session.phase,
           rotationDegrees: session.wheelRotationDegrees,
           selectedCategory: session.wheelSelectedCategory?.categoryId,
           selectedCardId: session.wheelSelectedCard?.cardId,
@@ -266,7 +265,7 @@ export function GameplayScreen({
         wheelAnimationWatchdogRef.current = null;
       }
     };
-  }, [session.wheelSpinDurationMs, session.wheelRotationDegrees]);
+  }, [session.wheelSpinDurationMs, session.wheelRotationDegrees, session.wheelSelectedCategory?.categoryId, session.wheelSelectedCard?.cardId]);
 
   function handleWheelTransitionRun(event: TransitionEvent<HTMLDivElement>): void {
     if (event.propertyName !== 'transform') return;
