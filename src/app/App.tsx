@@ -563,17 +563,6 @@ export function App() {
 
           <div className="topbar-actions">
             <button
-              className={`utility-button utility-button--tv ${displayMode === 'tv' ? 'is-active' : ''}`}
-              type="button"
-              aria-pressed={displayMode === 'tv'}
-              onClick={toggleDisplayMode}
-              disabled={isGameFlow}
-              title={isGameFlow ? 'ออกจากเกมก่อนเปลี่ยนรูปแบบหน้าจอ' : displayMode === 'tv' ? 'กลับสู่รูปแบบมือถือ' : 'เปิด TV Layout'}
-            >
-              <span aria-hidden="true">▣</span>
-              <span className="utility-label">{displayMode === 'tv' ? 'กลับสู่มือถือ' : 'โหมดทีวี'}</span>
-            </button>
-            <button
               ref={settingsTriggerRef}
               className="utility-button utility-button--settings"
               type="button"
@@ -873,6 +862,14 @@ export function App() {
                   <span className="sr-only">{isFullscreen ? 'ออกจากเต็มหน้าจอ' : 'เปิดเต็มหน้าจอ'}</span>
                 </button>
               </div>
+              <div className="setting-row setting-row--toggle">
+                <div><h3>โหมดทีวี</h3><p>ปรับหน้าจอสำหรับแสดงผลบนจอใหญ่ เปลี่ยนได้แม้กำลังเล่นเกม</p></div>
+                <button className={`switch ${displayMode === 'tv' ? 'is-on' : ''}`} type="button" role="switch" aria-checked={displayMode === 'tv'} onClick={toggleDisplayMode}>
+                  <span />
+                  <span className="sr-only">{displayMode === 'tv' ? 'ปิดโหมดทีวี กลับสู่มือถือ' : 'เปิดโหมดทีวี'}</span>
+                </button>
+              </div>
+
 
               <div className="setting-row setting-row--toggle">
                 <div><h3>การสั่น</h3><p>ตอบสนองเมื่อเกิดจังหวะสำคัญ (ถ้าอุปกรณ์รองรับ)</p></div>

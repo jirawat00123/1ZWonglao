@@ -123,7 +123,7 @@ export function GameplayScreen({
   const card = session.currentCard;
   const isSecret = card?.isSecret === true;
   const instruction = card
-    ? displayMode === 'tv' ? (card.tvText ?? '') : card.mobileText
+    ? displayMode === 'tv' ? (card.tvText?.trim() ? card.tvText : card.mobileText) : card.mobileText
     : '';
   const remainingSeconds = getGameSessionRemainingSeconds(session, clockNow);
   const isTimedChallenge = card?.gameType === 'ภารกิจ' && card.hasTimer;
