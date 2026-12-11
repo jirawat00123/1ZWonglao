@@ -21,3 +21,16 @@ export function getWheelLabelLayout(label: string): WheelLabelLayout {
     graphemeCount: Math.max(graphemeCount, 1),
   };
 }
+
+/**
+ * Rotate each label as one horizontal text block along the wheel rim.
+ * Flip labels on the lower half so Thai text is not upside down.
+ */
+export function getWheelLabelRotation(angleDegrees: number): number {
+  const normalizedAngle = ((angleDegrees % 360) + 360) % 360;
+
+  if (normalizedAngle >= 270) return normalizedAngle - 360;
+  if (normalizedAngle > 90) return normalizedAngle - 180;
+
+  return normalizedAngle;
+}

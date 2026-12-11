@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getWheelLabelLayout } from '../../src/features/gameplay/wheel-label-layout';
+import { getWheelLabelLayout, getWheelLabelRotation } from '../../src/features/gameplay/wheel-label-layout';
 
 describe('Random Wheel label layout', () => {
   it('preserves the original reading order for all eight wheel sectors', () => {
@@ -27,5 +27,11 @@ describe('Random Wheel label layout', () => {
 
   it('keeps a minimum count for an empty label to avoid division by zero', () => {
     expect(getWheelLabelLayout('').graphemeCount).toBe(1);
+  });
+
+  it('rotates each whole label with its sector while keeping lower labels upright', () => {
+    expect([0, 45, 90, 135, 180, 225, 270, 315].map(getWheelLabelRotation)).toEqual([
+      0, 45, 90, -45, 0, 45, -90, -45,
+    ]);
   });
 });

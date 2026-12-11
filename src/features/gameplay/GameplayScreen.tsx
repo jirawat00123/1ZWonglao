@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties, KeyboardEvent, PointerEvent, TransitionEvent } from 'react';
-import { getWheelLabelLayout } from './wheel-label-layout';
+import { getWheelLabelLayout, getWheelLabelRotation } from './wheel-label-layout';
+import { getPenaltyDisplayText, getSkipDisplayText } from './card-display-text';
 import type { DeviceMode } from '../../domain/content/types';
 import type { HapticsEvent } from '../../services/haptics/haptics-adapter';
 import { SFX_EVENT_SOUND_MAP } from '../../services/audio/sfx-engine';
@@ -424,9 +425,9 @@ export function GameplayScreen({
                 {session.wheelCategories.map((category, index) => {
                   const angle = index * 45;
                   const labelLayout = getWheelLabelLayout(category.label);
+                  const labelRotation = getWheelLabelRotation(angle);
                   const labelStyle = {
-                    transform: `translate(-50%,-50%) rotate(${angle}deg) translateY(var(--wheel-label-offset)) rotate(-90deg)`,
-                    '--wheel-label-grapheme-count': String(labelLayout.graphemeCount),
+                    transform: `translate(-50%,-50%) rotate(${angle}deg) translateY(var(--wheel-label-offset)) rotate(${labelRotation - angle}deg)`,
                   } as CSSProperties;
 
                   return (
@@ -464,8 +465,8 @@ export function GameplayScreen({
                 <h1 id="current-game-title">{instruction}</h1>
                 <p className="game-card-prompt">{card.prompt}</p>
                 <div className="game-card-extra">
-                  <p><strong>กติกาการข้าม:</strong> {card.skip}</p>
-                  <p><strong>ผลเมื่อข้าม:</strong> {card.penaltyText}</p>
+                  <p><strong>กติกาการข้าม:</strong> {getSkipDisplayText(card.skip)}</p>
+                  <p><strong>ผลเมื่อข้าม:</strong> {getPenaltyDisplayText(card.penaltyText)}</p>
                 </div>
               </article>
             ) : (
@@ -546,8 +547,8 @@ export function GameplayScreen({
         )}
 
         <div className="game-card-extra">
-          <p><strong>กติกาการข้าม:</strong> {card.skip}</p>
-          <p><strong>บทลงโทษตามกติกา:</strong> {card.penaltyText}</p>
+          <p><strong>กติกาการข้าม:</strong> {getSkipDisplayText(card.skip)}</p>
+          <p><strong>บทลงโทษตามกติกา:</strong> {getPenaltyDisplayText(card.penaltyText)}</p>
         </div>
       </article>
 
